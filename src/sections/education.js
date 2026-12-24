@@ -1,4 +1,4 @@
-import { education, leadership } from "../data/education.js";
+import { education } from "../data/education.js";
 import { escapeHtml } from "../lib/html.js";
 
 // Education column.
@@ -22,10 +22,6 @@ export function renderEducation() {
         <h2>Education</h2>
         <div class="rows">
           ${schools}
-          <div class="row">
-            <div class="k">${escapeHtml(leadership.label)}</div>
-            <div class="v"><h4>${escapeHtml(leadership.title)}</h4>${escapeHtml(leadership.detail)}</div>
-          </div>
         </div>
       </div>`;
 }

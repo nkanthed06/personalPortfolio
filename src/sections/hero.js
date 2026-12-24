@@ -1,5 +1,4 @@
 import { heroStack } from "../data/skills.js";
-import { resume } from "../data/social.js";
 import { escapeHtml } from "../lib/html.js";
 import { renderSocialLinks } from "./social-links.js";
 
@@ -13,7 +12,6 @@ export function renderHero() {
       <p class="lede">I’m passionate about building useful software and applying machine learning to practical problems. My work spans full-stack applications, speech recognition, and AI tools for developers.</p>
       <div class="cta">
         <a class="btn primary" href="#experience">View Experience</a>
-        <a class="btn" href="${escapeHtml(resume.url)}" download="${escapeHtml(resume.filename)}">Download Resume</a>
       </div>
       ${renderSocialLinks()}
     </div></div>

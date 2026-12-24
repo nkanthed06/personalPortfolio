@@ -5,10 +5,10 @@ I’m Nirav Kanthed, a Data Science student at UC San Diego. Here’s my persona
 
 A single-page site with five sections:
 
-- **Home**: introduction, resume download, and links to email, GitHub and LinkedIn.
+- **Home**: introduction and links to email, GitHub and LinkedIn.
 - **Experience**: a timeline of my roles. A copper progress line follows your scroll position and highlights the role you're reading.
 - **Featured Projects**: one row per project; hover, focus or tap a row to see its description and tech stack, or follow the ↗ arrow to its repository.
-- **Skills & Education**: technologies I work with, my degree and campus leadership.
+- **Skills & Education**: technologies I work with and my degree.
 - **Contact**: email and social links.
 
 Behind the page, an animated copper wireframe sheet waves continuously and moves to the edges of the screen in the content-heavy sections. A small tracker on the left edge shows which section you're in and jumps to any section on click.
@@ -57,9 +57,9 @@ src/
   data/                 Content: edit these files to update the site
     experience.js       Roles, dates, bullet points, tags and logos
     projects.js         Featured projects
-    education.js        Degree and leadership
+    education.js        Degree
     skills.js           Skill groups and the hero's technology line
-    social.js           Email, GitHub, LinkedIn, locations and resume file
+    social.js           Email, GitHub, LinkedIn and locations
   sections/             One module per section, each returning its HTML
     hero.js, experience.js, projects.js, skills.js, education.js, contact.js
     social-links.js     Email / GitHub / LinkedIn buttons shared by hero and contact
@@ -76,7 +76,6 @@ src/
   assets/
     logos/              Company and lab logos
     icons/              Email, GitHub and LinkedIn icons
-    resume/             Downloadable resume (PDF)
 ```
 
-To update content, edit the files in `src/data/`. To replace the resume, swap the PDF in `src/assets/resume/` and keep the file name, or update the import in `src/data/social.js`.
+To update content, edit the files in `src/data/`.
