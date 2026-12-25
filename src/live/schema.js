@@ -2,61 +2,39 @@
 export const regions = {
   page: [53, 163],
   top: [53, 25],
-  nav: [53, 3],
-  bio: [41, 10],
   experience: [41, 24],
   projects: [41, 33],
-  skills: [41, 17],
-  education: [41, 6],
-  contact: [27, 22],
-  footer: [41, 7],
+  about: [41, 31],
 };
-export const sections = ["top", "bio", "experience", "projects", "skills", "education", "contact"];
+export const sections = ["top", "experience", "projects", "about"];
 export const entries = {
   experience: ["amazon", "ibm", "sanquest", "lemn"],
   projects: ["tokenlenz", "reviewready", "jobs", "crime", "power", "boston"],
 };
 export const parts = {
-  top: { title: "h1", koi: ".pond" },
-  nav: {
+  top: {
+    title: "h1",
+    koi: ".pond",
+    nav: "nav",
     work: 'a[href="#experience"]',
     projects: 'a[href="#projects"]',
-    skills: 'a[href="#skills"]',
-    contact: 'a[href="#contact"]',
-  },
-  bio: {
-    title: "h2",
-    year: ".small",
-    intro: "div:nth-child(2) p:first-child",
-    stack: "div:nth-child(2) p.small",
+    about: 'a[href="#about"]',
   },
   experience: { title: "h2", dates: ":scope > div:first-child > p" },
   projects: { title: "h2", dates: ":scope > div:first-child > p" },
-  skills: {
+  about: {
     title: "h2",
-    ...Object.fromEntries(
-      ["languages", "ml", "web", "infra"].flatMap((key, i) => [
-        [key + "-title", "dt:nth-of-type(" + (i + 1) + ")"],
-        [key, "dd:nth-of-type(" + (i + 1) + ")"],
-      ]),
-    ),
+    intro: ".intro",
+    university: ".intro a",
+    footer: "footer",
+    links: ".contact-links",
+    email: ".contact-links a:nth-child(1)",
+    github: ".contact-links a:nth-child(2)",
+    linkedin: ".contact-links a:nth-child(3)",
+    home: 'a[href="#top"]',
+    copyright: ".copyright",
+    location: ".places",
   },
-  education: {
-    title: "h2",
-    school: "h3",
-    university: "h3 a",
-    degree: "p:nth-of-type(1)",
-    specialization: "p:nth-of-type(2)",
-    dates: "p:nth-of-type(3)",
-  },
-  contact: {
-    title: "h2",
-    intro: "p",
-    email: "a:nth-child(1)",
-    github: "a:nth-child(2)",
-    linkedin: "a:nth-child(3)",
-  },
-  footer: { home: "a", copyright: "span:nth-of-type(1)", location: "span:nth-of-type(2)" },
 };
 
 export function entryParts(region, key) {

@@ -1,6 +1,6 @@
 # Nirav Kanthed · Personal portfolio
 
-The light blue portfolio in `index.html` contains the koi artwork, fonts, text, navigation, and original animation. Vite bundles the additional vanilla JavaScript and CSS in `src/live/`. The old wireframe modules are retained for reference and excluded from the build.
+The full-screen koi entrance, fonts, navigation and content live in `index.html`. Vite bundles the vanilla JavaScript and CSS in `src/live/`. The old wireframe modules are retained for reference and excluded from the build.
 
 ## Run locally
 
@@ -25,6 +25,8 @@ The preview reads the owner's email from the gitignored `.dev.vars` file. It ret
 
 ## Check the experience
 
+Open the homepage at the top. The two koi swim in once, then remain still. Clicking the fish during the swim or after it ends has no effect. Scroll to About, follow Back to top, and check that the fish stay still. A fresh load of the homepage plays the entrance again. Reduced motion and direct links to lower sections skip the swim. Bookmarks for `#skills`, `#education` and `#contact` now land on `#about`.
+
 1. Put a wide window and a narrow window side by side. Click Experience in both and open Amazon in just one. Move over its heading, then over an expanded bullet. The second window shows the heading cursor and hides the bullet cursor until the entry is open there too.
 2. Move slowly and quickly in different directions. Dots follow the motion and settle on idle. Scrolling and disclosure changes reset movement history. With reduced motion, dots stay still. Touch contacts never create outbound positions. Disconnect one window or hide it for more than 4.5 seconds and check the other.
 3. Review the notice and `/privacy`. Decline, move, and verify that the analytics posts have empty tracks and no visitor ID. Use Privacy settings in the footer to accept. Look for batches of up to five positions during continuous movement. Consent applies to first-party storage on this origin across tabs.
@@ -33,8 +35,8 @@ The preview reads the owner's email from the gitignored `.dev.vars` file. It ret
 
 ## How it works
 
-- `src/live/schema.js` defines stable anchor names and fixed grid dimensions for the seven content areas, navigation, footer and surrounding space. Keep entry slugs stable when editing the inline role and project arrays. Register new entries and parts in the schema too. The tests compare it with the generated DOM.
-- `grid.js` draws only the visible portion of each region on one background canvas. Mobile sampling changes density while keeping the logical row and column numbers. The sticky navigation and headings use their current positions. The koi has its own independent canvas.
+- `src/live/schema.js` defines stable anchor names and fixed grid dimensions for Home, Experience, Projects, About and the surrounding space. Navigation belongs to Home. The contact links and footer belong to About. Keep entry slugs stable when editing the inline role and project arrays. Register new entries and parts in the schema too. The tests compare it with the generated DOM.
+- `grid.js` draws only the visible portion of each region on one background canvas. Mobile sampling changes density while keeping the logical row and column numbers. The koi use a separate temporary canvas with the original still underneath it.
 - `motion.js` and `peers.js` remap anchor fractions locally. Mouse updates carry an anchor, two fractions and a millisecond timestamp. Velocity uses local page coordinates and elapsed seconds. A gap or layout change resets the vector. Heading is in radians, with right at zero and down at π/2. Idle heading is null. Trails fade within 330 ms and the drawing loop sleeps once settled.
 - `/api/live` upgrades same-origin requests to the room in `worker/room.js`. Peers receive temporary random colors and identifiers. At most 32 concurrent peers join. Live points are limited to 30 per second per connection and 384 bytes per message. Reconnects use randomized backoff. The room stores only short-lived connection state and never receives the analytics payload.
 - `/api/analytics` accepts independent, bounded same-origin POSTs. The Worker uses Cloudflare request metadata for IP, approximate location and network. A random, private per-visit writer value guards updates. Browser, device, referrer, referral tag, section views and durations, disclosure opens and link clicks are collected even if recording is declined. Referrer queries and fragments are stripped.

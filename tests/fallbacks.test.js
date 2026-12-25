@@ -153,7 +153,7 @@ test("offline room and analytics leave local motion, disclosures and navigation 
   const entry = f.doc.querySelector("details");
   entry.querySelector("summary").click();
   assert.ok(entry.open);
-  assert.equal(f.doc.querySelectorAll("nav a").length, 4);
+  assert.equal(f.doc.querySelectorAll("nav a").length, 3);
   assert.equal(f.doc.querySelectorAll('details a[href^="https://"]').length, 11);
   assert.ok([...f.timers.values()].some((t) => t.time >= 400));
   f.win.close();

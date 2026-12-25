@@ -12,7 +12,7 @@ export function bindAnchors(doc) {
   }
   bind("page", doc.body);
   for (const [id, spec] of Object.entries(parts)) {
-    const el = doc.querySelector({ bio: ".bio", nav: "nav", footer: "footer" }[id] || "#" + id);
+    const el = doc.getElementById(id);
     if (!el) continue;
     bind(id, el);
     children(id, el, spec);
@@ -113,8 +113,6 @@ export function grid(canvas, map, invalidate, layoutChanged) {
     ctx.clearRect(0, 0, w, h);
     const sx = scrollX,
       sy = scrollY;
-    const nav = boxes.find((b) => b.id === "nav");
-    if (nav) nav.top = map.get("nav").getBoundingClientRect().top + sy;
     const visible = boxes.filter((b) => b.top < sy + h && b.top + b.height > sy);
     const areas = visible.filter((b) => b.id !== "page");
     const bright = [];

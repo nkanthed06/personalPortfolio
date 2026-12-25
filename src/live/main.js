@@ -37,6 +37,13 @@ try {
     note.hidden = false;
   });
 }
+// Keep the bottom navigation and contact links above the notice at any zoom.
+const notice = document.getElementById("privacy-note");
+function reserveNoticeSpace() {
+  document.documentElement.style.setProperty("--notice-space", notice.offsetHeight + "px");
+}
+reserveNoticeSpace();
+new ResizeObserver(reserveNoticeSpace).observe(notice);
 const live = presence(map, wakes, invalidate, reduced);
 const pointer = localPointer(
   map,

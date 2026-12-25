@@ -39,7 +39,7 @@ test("room limits move rate and evicts a flooding peer", async (t) => {
   await b.read();
   const start = Date.now();
   for (let i = 0; i < 48; i++)
-    b.ws.send(JSON.stringify({ type: "move", point: { anchor: "bio", x: 0.8, y: 0.1, t: start + i } }));
+    b.ws.send(JSON.stringify({ type: "move", point: { anchor: "about", x: 0.8, y: 0.1, t: start + i } }));
   let count = 0;
   while ((await a.read()).type === "move") count++;
   assert.ok(count <= 30 && count > 0);
