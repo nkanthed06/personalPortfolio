@@ -2,14 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPair, exportJWK, SignJWT } from "jose";
 import { JSDOM } from "jsdom";
+import { localOwner } from "../scripts/local-worker.js";
 import { runtime, database, base, session, submit, track } from "./runtime.js";
 
-test("Access fails closed when unconfigured, even with an asserted email", async (t) => {
+const email = localOwner || "owner@example.org";
+
+test("the local owner alone cannot unlock the dashboard or API without Access", async (t) => {
   const mf = await runtime();
   t.after(() => mf.dispose());
   for (const path of ["/admin", "/admin/", "/admin/api/visits", "/admin/api/heat?section=top"]) {
     const res = await mf.dispatchFetch(base + path, {
-      headers: { "Cf-Access-Authenticated-User-Email": "owner@example.org" },
+      headers: { "Cf-Access-Authenticated-User-Email": email },
     });
     assert.equal(res.status, 403);
     assert.equal(await res.text(), "");
@@ -17,8 +20,7 @@ test("Access fails closed when unconfigured, even with an asserted email", async
 });
 test("Access issuer, audience, expiry, signature, and exact owner protect visits, replay and heat", async (t) => {
   const issuer = "https://mock-team.cloudflareaccess.com",
-    aud = "demo-audience",
-    email = "owner@example.org";
+    aud = "demo-audience";
   const pair = await generateKeyPair("RS256"),
     foreign = await generateKeyPair("RS256");
   const jwk = { ...(await exportJWK(pair.publicKey)), kid: "local-key", alg: "RS256" };
@@ -55,7 +57,7 @@ test("Access issuer, audience, expiry, signature, and exact owner protect visits
     mf.dispatchFetch(base + "/admin" + path, { headers: { "Cf-Access-Jwt-Assertion": token } });
   for (const token of [
     "invalid",
-    await sign({ email: "visitor@example.org" }),
+    await sign({ email: "other-" + email }),
     await sign({ iss: "https://other.example.org" }),
     await sign({ aud: "wrong" }),
     await sign({ exp: 1 }),

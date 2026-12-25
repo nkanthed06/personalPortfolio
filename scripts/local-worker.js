@@ -1,6 +1,13 @@
 import { build } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
+import { existsSync, readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 export const base = "https://nkanthed.com";
+// Only pass the owner to the temporary preview. It has no trusted Access issuer.
+export const localOwner = existsSync(".dev.vars")
+  ? parseEnv(readFileSync(".dev.vars", "utf8")).ACCESS_OWNER_EMAIL?.trim() || ""
+  : "";
+
 export async function runtime(opts = {}) {
   const bundle = await build({
     entryPoints: ["worker/index.js"],
@@ -18,7 +25,7 @@ export async function runtime(opts = {}) {
       script: bundle.outputFiles[0].text,
       compatibilityDate: "2026-10-18",
       durableObjects: { ROOM: { className: "PondRoom", useSQLite: true } },
-      bindings: { SITE_ORIGIN: base },
+      bindings: { SITE_ORIGIN: base, ACCESS_OWNER_EMAIL: localOwner },
       ...opts,
     }),
   );
@@ -27,7 +34,6 @@ export async function runtime(opts = {}) {
 }
 export async function database(mf) {
   const db = await mf.getD1Database("DB");
-  const { readFileSync } = await import("node:fs");
   const sql = readFileSync("migrations/0001_traffic.sql", "utf8").replace(/^--.*$/gm, "");
   const statements = sql.match(
     /CREATE TRIGGER[\s\S]*?END;|(?:PRAGMA|CREATE (?:TABLE|INDEX))[\s\S]*?;/g,

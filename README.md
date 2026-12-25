@@ -13,7 +13,7 @@ npm run dev
 
 Open [the local portfolio](http://127.0.0.1:8787) in two visible windows. The preview uses a real local Worker, WebSockets, a Durable Object and a temporary D1 database through Miniflare. It uses loopback only and discards data on exit. Restart after editing. Run `npm run dev -- --port 8800` to select a different port.
 
-The owner email is intentionally unset. Expect HTTP 403 on `/admin` and all its API routes. There is no preview password or login bypass.
+The preview reads the owner's email from the gitignored `.dev.vars` file. It returns HTTP 403 on `/admin` and all its API routes because it has no trusted Access issuer or audience. The admin tests use a simulated issuer and the configured owner, falling back to a test email in a clean checkout.
 
 | Command | Purpose |
 | --- | --- |
@@ -53,7 +53,7 @@ The existing `personalportfolio` Worker name and `dist/` output are preserved. T
 | Cloudflare Access | Create a self-hosted application covering both `nkanthed.com/admin` and `nkanthed.com/admin/*`, including `/admin/api/*`. Protect equivalent hostnames if enabled. Allow only the owner's exact verified email and use no bypass rule. |
 | `ACCESS_TEAM_DOMAIN` | The bare team hostname such as `example.cloudflareaccess.com`. |
 | `ACCESS_AUD` | The Application Audience tag from that Access application. |
-| `ACCESS_OWNER_EMAIL` | The exact owner email in the Access policy. Leave this unset until the owner selects it. |
+| `ACCESS_OWNER_EMAIL` | Set this private Worker binding to the single address in the owner's local `.dev.vars` and use that same address in the Access allow policy. The local setting does not configure the hosted Worker. |
 | Routes and limits | Verify the allowed origins, hourly schedule, and the dedicated per-IP telemetry rate-limit namespace. Keep the Worker in front of `/admin`, `/admin/*`, `/privacy` and `/api/*`. |
 
 Configure Access values as server-side bindings or secrets. Keep local values in ignored `.dev.vars` for Wrangler. Do not put them in public files or Vite-prefixed variables. Access configuration, remote migrations and deployment are separate from local checks.
