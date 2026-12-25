@@ -1,81 +1,61 @@
-Hey 👋
-I’m Nirav Kanthed, a Data Science student at UC San Diego. Here’s my personal portfolio.
+# Nirav Kanthed · Personal portfolio
 
-## Overview
+The light blue portfolio in `index.html` contains the koi artwork, fonts, text, navigation, and original animation. Vite bundles the additional vanilla JavaScript and CSS in `src/live/`. The old wireframe modules are retained for reference and excluded from the build.
 
-A single-page site with five sections:
+## Run locally
 
-- **Home**: introduction and links to email, GitHub and LinkedIn.
-- **Experience**: a timeline of my roles. A copper progress line follows your scroll position and highlights the role you're reading.
-- **Featured Projects**: one row per project; hover, focus or tap a row to see its description and tech stack, or follow the ↗ arrow to its repository.
-- **Skills & Education**: technologies I work with and my degree.
-- **Contact**: email and social links.
+Use Node.js 22.19+ or 24 and npm. From the project directory run
 
-Behind the page, an animated copper wireframe sheet waves continuously and moves to the edges of the screen in the content-heavy sections. A small tracker on the left edge shows which section you're in and jumps to any section on click.
-
-## Tech stack
-
-- HTML, CSS and plain JavaScript (ES modules), with no UI framework
-- Canvas 2D for the animated wireframe background
-- [Vite](https://vite.dev/) for the dev server and production build
-- Google Fonts: Instrument Sans, IBM Plex Sans and IBM Plex Mono
-
-## Getting started
-
-Requires Node.js 20.19+ or 22.12+.
-
-```bash
-git clone https://github.com/nkanthed06/personalPortfolio.git
-cd personalPortfolio
-npm install
+```sh
+npm ci
+npm run dev
 ```
 
-## Commands
+Open [the local portfolio](http://127.0.0.1:8787) in two visible windows. The preview uses a real local Worker, WebSockets, a Durable Object and a temporary D1 database through Miniflare. It uses loopback only and discards data on exit. Restart after editing. Run `npm run dev -- --port 8800` to select a different port.
 
-| Command | What it does |
+The owner email is intentionally unset. Expect HTTP 403 on `/admin` and all its API routes. There is no preview password or login bypass.
+
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the dev server with live reload at http://localhost:5173 |
-| `npm run build` | Build the production site into `dist/` |
-| `npm run preview` | Serve the production build locally at http://localhost:4173 |
+| `npm test` | Run layout, movement, WebSocket, consent, database, access and fallback tests |
+| `npm run check` | Run tests, build the site and validate the Worker with a local Wrangler dry run |
+| `npm run dev:wrangler` | Build, apply local migrations, and run Wrangler locally with persistent development storage |
+| `npm run dev:ui` | Run Vite alone for layout work, without Worker endpoints |
+| `npm run build` | Write public assets to `dist/` |
 
-The build uses relative asset paths, so the contents of `dist/` can be hosted from any folder, including a GitHub Pages project URL.
+## Check the experience
 
-## Deploying
+1. Put a wide window and a narrow window side by side. Click Experience in both and open Amazon in just one. Move over its heading, then over an expanded bullet. The second window shows the heading cursor and hides the bullet cursor until the entry is open there too.
+2. Move slowly and quickly in different directions. Dots follow the motion and settle on idle. Scrolling and disclosure changes reset movement history. With reduced motion, dots stay still. Touch contacts never create outbound positions. Disconnect one window or hide it for more than 4.5 seconds and check the other.
+3. Review the notice and `/privacy`. Decline, move, and verify that the analytics posts have empty tracks and no visitor ID. Use Privacy settings in the footer to accept. Look for batches of up to five positions during continuous movement. Consent applies to first-party storage on this origin across tabs.
+4. Run `node --test tests/admin.test.js` to exercise the authenticated dashboard with short-lived test credentials and simulated Cloudflare request metadata. Tests also verify that a different identity, wrong audience, expired token, invalid signature and unconfigured application are rejected. Test signing keys exist only in memory.
+5. After an authorized release, verify real Access sign-in on the protected hostname and compare an accepted test visit with the dashboard. Check location, referral tag, playback, heatmap and a separate denied identity. Local IP and geolocation fixtures cannot verify edge data.
 
-- **GitHub Pages:** `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
-- **Cloudflare Workers:** Cloudflare runs `npm run build` and then `npx wrangler deploy`, which serves `dist/` using `wrangler.jsonc`. The `name` in that file must match the project name in the Cloudflare dashboard.
+## How it works
 
-## Project structure
+- `src/live/schema.js` defines stable anchor names and fixed grid dimensions for the seven content areas, navigation, footer and surrounding space. Keep entry slugs stable when editing the inline role and project arrays. Register new entries and parts in the schema too. The tests compare it with the generated DOM.
+- `grid.js` draws only the visible portion of each region on one background canvas. Mobile sampling changes density while keeping the logical row and column numbers. The sticky navigation and headings use their current positions. The koi has its own independent canvas.
+- `motion.js` and `peers.js` remap anchor fractions locally. Mouse updates carry an anchor, two fractions and a millisecond timestamp. Velocity uses local page coordinates and elapsed seconds. A gap or layout change resets the vector. Heading is in radians, with right at zero and down at π/2. Idle heading is null. Trails fade within 330 ms and the drawing loop sleeps once settled.
+- `/api/live` upgrades same-origin requests to the room in `worker/room.js`. Peers receive temporary random colors and identifiers. At most 32 concurrent peers join. Live points are limited to 30 per second per connection and 384 bytes per message. Reconnects use randomized backoff. The room stores only short-lived connection state and never receives the analytics payload.
+- `/api/analytics` accepts independent, bounded same-origin POSTs. The Worker uses Cloudflare request metadata for IP, approximate location and network. A random, private per-visit writer value guards updates. Browser, device, referrer, referral tag, section views and durations, disclosure opens and link clicks are collected even if recording is declined. Referrer queries and fragments are stripped.
+- Only Accept creates a persistent random visitor ID and enables track writes. Decline removes that ID and discards queued points. Live mouse sharing remains active. Stored velocities use viewport widths per second on both axes, preserving angles without sending pixel coordinates. The server derives speed and heading. The end time uses a page-exit beacon where available. The scheduled job closes stale visits using their last known activity time.
+- `migrations/0001_traffic.sql` keeps daily totals, section counts, time and dot heatmaps separately. An hourly Worker task at minute 17 removes individual visits including IP addresses and cascades to their associated events and tracks after 90 days. An additional timestamp check deletes expired tracks. Aggregates contain no visitor IDs. Location filters use retained visits. Unfiltered heatmaps can include older daily totals.
+- `worker/admin.html` is served from the Worker bundle behind authentication. Private routes use no-store responses and validate the Cloudflare Access JWT. The dashboard uses UTC dates, paginates visits and replays sampled dot positions within each section. It does not capture the page, keystrokes, or form contents.
 
-```
-index.html              Page shell: background canvas, tracker, and mount points
-wrangler.jsonc          Cloudflare Workers deployment settings
-public/                 Tab icons (NK monogram), copied to the site root as-is
-.github/workflows/      GitHub Pages deployment
-src/
-  main.js               Renders the sections in order and starts the interactive modules
-  data/                 Content: edit these files to update the site
-    experience.js       Roles, dates, bullet points, tags and logos
-    projects.js         Featured projects
-    education.js        Degree
-    skills.js           Skill groups and the hero's technology line
-    social.js           Email, GitHub, LinkedIn and locations
-  sections/             One module per section, each returning its HTML
-    hero.js, experience.js, projects.js, skills.js, education.js, contact.js
-    social-links.js     Email / GitHub / LinkedIn buttons shared by hero and contact
-  modules/              Page-wide behavior
-    wireframe.js        Animated wireframe background
-    tracker.js          Sidebar section tracker
-    timeline-progress.js  Experience scroll-progress line and active role
-  styles/
-    tokens.css          Shared colors, typography and spacing variables
-    base.css            Reset, layout container, section spacing, shared pieces
-    hero.css, experience.css, tracker.css, projects.css,
-    skills-education.css, contact.css
-  lib/html.js           Small helpers for escaping text and building links and tags
-  assets/
-    logos/              Company and lab logos
-    icons/              Email, GitHub and LinkedIn icons
-```
+## Cloudflare configuration before release
 
-To update content, edit the files in `src/data/`.
+The existing `personalportfolio` Worker name and `dist/` output are preserved. The project now requires the Worker entry point as well as its static assets. The existing GitHub Pages workflow publishes static files on pushes to `main`. It cannot run the socket or D1 endpoints. Check that workflow and any automatic Cloudflare builds before merging.
+
+| Setting | Required configuration |
+| --- | --- |
+| D1 | Create or select the portfolio's database, put its actual `database_id` in the `DB` binding in `wrangler.jsonc`, and apply `migrations/0001_traffic.sql` to that database before serving traffic. |
+| Durable Object | Retain the `ROOM` binding and first SQLite migration for `PondRoom`. Confirm that the existing Worker has no conflicting migration tag before its first release. |
+| Cloudflare Access | Create a self-hosted application covering both `nkanthed.com/admin` and `nkanthed.com/admin/*`, including `/admin/api/*`. Protect equivalent hostnames if enabled. Allow only the owner's exact verified email and use no bypass rule. |
+| `ACCESS_TEAM_DOMAIN` | The bare team hostname such as `example.cloudflareaccess.com`. |
+| `ACCESS_AUD` | The Application Audience tag from that Access application. |
+| `ACCESS_OWNER_EMAIL` | The exact owner email in the Access policy. Leave this unset until the owner selects it. |
+| Routes and limits | Verify the allowed origins, hourly schedule, and the dedicated per-IP telemetry rate-limit namespace. Keep the Worker in front of `/admin`, `/admin/*`, `/privacy` and `/api/*`. |
+
+Configure Access values as server-side bindings or secrets. Keep local values in ignored `.dev.vars` for Wrangler. Do not put them in public files or Vite-prefixed variables. Access configuration, remote migrations and deployment are separate from local checks.
+
+[Access token validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) · [Durable Object WebSockets](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) · [Workers assets](https://developers.cloudflare.com/workers/static-assets/binding/) · [D1 batches](https://developers.cloudflare.com/d1/worker-api/d1-database/)

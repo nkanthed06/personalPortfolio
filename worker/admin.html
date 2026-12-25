@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visits · Nirav Kanthed</title>
+    <style nonce="__NONCE__">
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #122733;
+        --dim: #425c68;
+        --water: #edf6f8;
+        --line: #c0d5db;
+        --red: #ad4029;
+      }
+      body {
+        max-width: 1280px;
+        padding: clamp(18px, 4vw, 64px);
+        margin: auto;
+        background: var(--water);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          normal 2rem/1.2 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(2.9rem, 6vw, 5.2rem);
+      }
+      h2 {
+        font-size: clamp(1.7rem, 3.3vw, 2.6rem);
+      }
+      h3 {
+        font-size: 1.5rem;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      small,
+      label,
+      dt,
+      .dim,
+      time {
+        color: var(--dim);
+        font-size: 0.82rem;
+      }
+      header,
+      .row,
+      form,
+      .buttons {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 16px;
+        margin-bottom: 1.6rem;
+      }
+      header a {
+        font:
+          1.32rem Georgia,
+          serif;
+        text-decoration: none;
+      }
+      form {
+        align-items: end;
+        padding: 1.45rem 0;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 1.6rem;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+      }
+      label.grow {
+        flex: 1;
+        min-width: 180px;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        max-width: 100%;
+        background: #ffffff78;
+        border: 1px solid #92adb6;
+        border-radius: 6px;
+        padding: 9px 12px;
+        min-height: 42px;
+      }
+      input,
+      select {
+        font-size: 0.94rem;
+        color: var(--ink);
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+      button:hover:enabled {
+        border-color: var(--ink);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #216190;
+        outline-offset: 2px;
+      }
+      .solid {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+        padding: 9px 20px;
+      }
+      .solid:hover:enabled {
+        background: var(--dim);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(275px, 34%) minmax(0, 1fr);
+        gap: clamp(24px, 4vw, 68px);
+      }
+      #list {
+        max-height: 70vh;
+        overflow: auto;
+        margin: 1rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .visit {
+        background: none;
+        text-align: left;
+        display: grid;
+        border: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 0;
+        width: 100%;
+        gap: 0.18rem;
+        padding: 1.1rem 0.8rem;
+        overflow-wrap: anywhere;
+      }
+      .visit strong {
+        font:
+          1.15rem Georgia,
+          serif;
+      }
+      .visit:hover {
+        background: #e4f0f3;
+      }
+      .visit[aria-current] {
+        background: #dbecef;
+        box-shadow: inset 3px 0 var(--red);
+      }
+      #tabs {
+        display: flex;
+        gap: 1.35rem;
+        margin: 0 0 1rem;
+        border-bottom: 1px solid var(--line);
+      }
+      #tabs button {
+        font:
+          1.25rem Georgia,
+          serif;
+        padding: 0.35rem 0 0.75rem;
+        background: none;
+        color: var(--dim);
+        border: 0;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+      }
+      #tabs button[aria-pressed="true"] {
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+      #chart {
+        background: #f6fbfc;
+        border: 1px solid var(--line);
+        height: clamp(245px, 36vw, 420px);
+        margin: 0.9rem 0;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #playback {
+        gap: 10px;
+      }
+      #seek {
+        flex: 1;
+        width: 95px;
+        padding: 0;
+        accent-color: var(--red);
+      }
+      #caption {
+        min-height: 24px;
+        margin-bottom: 0.45rem;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 16px 0 24px;
+      }
+      dt {
+        margin-bottom: 2px;
+      }
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      #events {
+        max-height: 235px;
+        overflow: auto;
+        list-style: none;
+        padding: 0;
+      }
+      #events li {
+        display: flex;
+        gap: 16px;
+        border-top: 1px solid var(--line);
+        padding: 9px 0;
+      }
+      #events time {
+        flex-shrink: 0;
+      }
+      #details {
+        margin-top: 1.5rem;
+        padding-top: 1.4rem;
+        border-top: 1px solid var(--line);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      [role="alert"] {
+        color: var(--red);
+      }
+      @media (max-width: 750px) {
+        main {
+          grid-template-columns: 100%;
+        }
+        #list {
+          max-height: 260px;
+        }
+        label {
+          min-width: 0;
+        }
+        form {
+          gap: 9px;
+        }
+        dl {
+          grid-template-columns: 1fr 1fr;
+        }
+        #playback {
+          font-size: 13px;
+        }
+        #playback select {
+          padding: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><a href="/">Nirav Kanthed</a><small>Private analytics &nbsp; / &nbsp; UTC</small></header>
+    <div class="row">
+      <h1>Visits</h1>
+      <span class="dim" id="count" role="status"></span>
+    </div>
+    <form id="filters">
+      <label>From<input type="date" name="from" /></label
+      ><label>Through<input type="date" name="to" /></label>
+      <label class="grow"
+        >Location<input
+          type="search"
+          name="location"
+          maxlength="80"
+          placeholder="City, region or country"
+      /></label>
+      <button class="solid">Apply</button><button type="reset">Reset</button>
+    </form>
+    <p id="error" role="alert"></p>
+    <main>
+      <section aria-label="Visits">
+        <div class="row">
+          <h3>Recent visits</h3>
+          <button id="refresh">Refresh</button>
+        </div>
+        <div id="list"></div>
+        <div class="row"><button id="prev">Previous</button><button id="next">Next</button></div>
+      </section>
+      <section aria-label="Movement">
+        <div id="tabs">
+          <button id="replay" aria-pressed="true">Cursor replay</button
+          ><button id="heat" aria-pressed="false">Heatmap</button>
+        </div>
+        <div class="row">
+          <h2 id="title">Overview</h2>
+          <select id="section" aria-label="Heatmap section" hidden></select
+          ><small id="elapsed"></small>
+        </div>
+        <div id="chart">
+          <canvas aria-label="Section dot grid with recorded pointer positions"></canvas>
+        </div>
+        <p class="dim" id="caption" aria-live="off"></p>
+        <div class="buttons" id="playback">
+          <button id="play" class="solid" disabled>Play</button>
+          <input
+            id="seek"
+            aria-label="Replay position"
+            type="range"
+            min="0"
+            max="1"
+            step="1"
+            value="0"
+            disabled
+          />
+          <select id="speed" aria-label="Speed">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="5">5×</option>
+            <option value="20">20×</option>
+          </select>
+        </div>
+        <div id="details" hidden>
+          <h3>Visit details</h3>
+          <dl id="meta"></dl>
+          <h3>Activity</h3>
+          <ul id="events"></ul>
+        </div>
+      </section>
+    </main>
+    <script nonce="__NONCE__">
+      "use strict";
+      const grids = __REGIONS__;
+      const $ = (id) => document.getElementById(id);
+      const canvas = document.querySelector("canvas"),
+        ctx = canvas.getContext("2d");
+      const format = (ts) => new Date(ts).toISOString().replace("T", " ").slice(0, 19);
+      const seconds = (ms) => (ms / 1000).toFixed(1) + " s";
+      const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      const where = (v) =>
+        [v.city, v.region, v.country].filter(Boolean).join(", ") || "Unknown location";
+      const create = (tag, value) => {
+        const el = document.createElement(tag);
+        el.textContent = value;
+        return el;
+      };
+      let offset = 0,
+        filter = "",
+        pageToken = 0,
+        viewToken = 0,
+        mode = "replay",
+        selected,
+        points = [],
+        cells = [],
+        raf = 0,
+        prior = 0,
+        cursor = 0;
+      for (const id of Object.keys(grids)) $("section").add(new Option(label(id), id));
+      $("section").value = "top";
+      async function api(path) {
+        const res = await fetch("/admin/api/" + path, { cache: "no-store", redirect: "error" });
+        if (!res.ok) throw Error();
+        return res.json();
+      }
+      function problem() {
+        $("error").textContent = "Could not load this view. Check your Access session and try again.";
+      }
+      function stop() {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        $("play").textContent = "Play";
+      }
+      function pointAt(ms) {
+        const ts = points[0].ts + ms;
+        while (cursor > 0 && points[cursor].ts > ts) cursor--;
+        while (cursor + 1 < points.length && points[cursor + 1].ts <= ts) cursor++;
+        const a = points[cursor],
+          b = points[cursor + 1];
+        if (!b || b.region !== a.region || b.ts - a.ts > 700) return a;
+        const f = (ts - a.ts) / Math.max(1, b.ts - a.ts);
+        return { ...a, col: a.col + (b.col - a.col) * f, row: a.row + (b.row - a.row) * f };
+      }
+      function draw() {
+        const heat = mode === "heat",
+          ms = Number($("seek").value);
+        const p = heat || !points.length ? null : pointAt(ms);
+        const region = heat ? $("section").value : p?.region || "top";
+        const [cols, rows] = grids[region];
+        const w = canvas.clientWidth,
+          h = canvas.clientHeight,
+          dpr = Math.min(devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const x = (c) => 17 + ((w - 34) * c) / (cols - 1),
+          y = (r) => 17 + ((h - 34) * r) / (rows - 1);
+        const dot = (c, r, size) => {
+          const a = x(c),
+            b = y(r);
+          ctx.moveTo(a + size, b);
+          ctx.arc(a, b, size, 0, Math.PI * 2);
+        };
+        ctx.fillStyle = "#b8cfd6";
+        ctx.beginPath();
+        const dy = Math.max(1, Math.ceil((rows * 5) / h));
+        for (let r = 0; r < rows; r += dy) for (let c = 0; c < cols; c++) dot(c, r, 1);
+        ctx.fill();
+        $("title").textContent = label(region);
+        if (heat) {
+          const max = Math.max(1, ...cells.map((z) => z.count));
+          for (const z of cells) {
+            const intensity = Math.sqrt(z.count / max);
+            ctx.fillStyle = "rgba(201,73,35," + (0.25 + 0.7 * intensity) + ")";
+            ctx.beginPath();
+            dot(z.col, z.row, 2 + 7 * intensity);
+            ctx.fill();
+          }
+          $("elapsed").textContent =
+            cells.reduce((n, z) => n + z.count, 0).toLocaleString() + " samples";
+          $("caption").textContent = cells.length
+            ? "Larger orange dots have more recorded positions."
+            : "No samples in this section for the selected filters.";
+        } else if (p) {
+          ctx.beginPath();
+          ctx.strokeStyle = "#216888";
+          ctx.lineWidth = 2;
+          for (let i = cursor; i >= 0 && i > cursor - 13; i--) {
+            const item = points[i];
+            if (item.region !== region || points[cursor].ts - item.ts > 2600) break;
+            if (i === cursor) ctx.moveTo(x(p.col), y(p.row));
+            ctx.lineTo(x(item.col), y(item.row));
+          }
+          ctx.stroke();
+          ctx.beginPath();
+          dot(p.col, p.row, 5.5);
+          ctx.fillStyle = "#bc462c";
+          ctx.fill();
+          $("elapsed").textContent = seconds(ms) + " / " + seconds(Number($("seek").max));
+          $("caption").textContent =
+            p.anchor + " · column " + Math.round(p.col) + " · row " + Math.round(p.row);
+        } else {
+          $("elapsed").textContent = "";
+          $("caption").textContent = selected
+            ? "No cursor samples for this visit."
+            : "Select a visit to replay its cursor.";
+        }
+      }
+      function step(t) {
+        const bar = $("seek");
+        bar.value = Math.min(
+          Number(bar.max),
+          Number(bar.value) + (t - prior) * Number($("speed").value),
+        );
+        prior = t;
+        draw();
+        if (Number(bar.value) >= Number(bar.max)) stop();
+        else raf = requestAnimationFrame(step);
+      }
+      function describe(v) {
+        $("meta").replaceChildren();
+        const fields = {
+          Location: where(v),
+          "IP address": v.ip,
+          Network: v.network,
+          Device: [v.browser, v.device].join(" · "),
+          Started: format(v.start_ms),
+          Ended: v.end_ms ? format(v.end_ms) : "Active or recently seen",
+          Referrer: v.referrer || "Direct",
+          "Referral tag": v.ref,
+          Consent: v.consent,
+          Visitor: v.visitor_id,
+          Session: v.session_id,
+        };
+        for (const [k, value] of Object.entries(fields)) {
+          const div = document.createElement("div");
+          div.append(create("dt", k), create("dd", value || "—"));
+          $("meta").append(div);
+        }
+      }
+      async function view() {
+        const token = ++viewToken;
+        stop();
+        $("error").textContent = "";
+        const heat = mode === "heat";
+        $("section").hidden = !heat;
+        $("playback").hidden = heat;
+        $("details").hidden = heat || !selected;
+        $("replay").setAttribute("aria-pressed", String(!heat));
+        $("heat").setAttribute("aria-pressed", String(heat));
+        points = [];
+        cells = [];
+        cursor = 0;
+        $("seek").value = 0;
+        $("seek").disabled = $("play").disabled = true;
+        $("events").replaceChildren();
+        draw();
+        if (!heat && !selected) return;
+        $("caption").textContent = "Loading…";
+        try {
+          if (heat) {
+            const data = await api("heat?" + filter + "&section=" + $("section").value);
+            if (token !== viewToken) return;
+            cells = data.cells;
+          } else {
+            describe(selected);
+            const id = selected.session_id;
+            let after = 0;
+            do {
+              const data = await api("visits/" + id + "?after=" + after);
+              if (token !== viewToken) return;
+              for (const e of data.events) {
+                const eventText =
+                  e.kind === "time"
+                    ? seconds(e.duration_ms) + " in " + e.section
+                    : e.kind + " · " + (e.target || e.section);
+                const li = document.createElement("li");
+                li.append(create("time", format(e.ts).slice(11)), create("span", eventText));
+                $("events").append(li);
+              }
+              points.push(...data.tracks);
+              if (!data.more) break;
+              after = points.at(-1).ts;
+            } while (true);
+            if (points.length) {
+              $("seek").max = points.at(-1).ts - points[0].ts;
+              $("seek").disabled = $("play").disabled = points.length < 2;
+            }
+          }
+          draw();
+        } catch {
+          if (token === viewToken) {
+            $("caption").textContent = "";
+            problem();
+          }
+        }
+      }
+      async function load() {
+        const token = ++pageToken;
+        stop();
+        viewToken++;
+        $("error").textContent = "";
+        $("count").textContent = "Loading…";
+        $("prev").disabled = $("next").disabled = true;
+        try {
+          const data = await api("visits?" + filter + "&offset=" + offset);
+          if (token !== pageToken) return;
+          const list = $("list");
+          list.replaceChildren();
+          $("count").textContent = data.total.toLocaleString() + " visits · last 90 days";
+          $("prev").disabled = !offset;
+          $("next").disabled = offset + data.visits.length >= data.total;
+          selected = data.visits[0];
+          if (!selected) list.append(create("p", "No matching visits."));
+          for (const v of data.visits) {
+            const btn = document.createElement("button");
+            btn.className = "visit";
+            btn.append(
+              create("time", format(v.start_ms)),
+              create("strong", where(v)),
+              create("small", v.browser + " · " + v.device + " · " + v.samples + " samples"),
+            );
+            if (v === selected) btn.setAttribute("aria-current", "true");
+            btn.onclick = () => {
+              list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+              btn.setAttribute("aria-current", "true");
+              selected = v;
+              mode = "replay";
+              view();
+            };
+            list.append(btn);
+          }
+          list.scrollTop = 0;
+          view();
+        } catch {
+          if (token === pageToken) {
+            $("count").textContent = "";
+            problem();
+          }
+        }
+      }
+      $("filters").onsubmit = (e) => {
+        e.preventDefault();
+        filter = new URLSearchParams(new FormData(e.target)).toString();
+        offset = 0;
+        load();
+      };
+      $("filters").onreset = () => {
+        filter = "";
+        offset = 0;
+        load();
+      };
+      $("refresh").onclick = load;
+      $("next").onclick = () => {
+        offset += 40;
+        load();
+      };
+      $("prev").onclick = () => {
+        offset = Math.max(0, offset - 40);
+        load();
+      };
+      $("replay").onclick = () => {
+        mode = "replay";
+        view();
+      };
+      $("heat").onclick = () => {
+        mode = "heat";
+        view();
+      };
+      $("section").onchange = view;
+      $("seek").oninput = () => {
+        stop();
+        draw();
+      };
+      $("play").onclick = () => {
+        if (raf) {
+          stop();
+          return;
+        }
+        if (+$("seek").value >= +$("seek").max) $("seek").value = 0;
+        prior = performance.now();
+        $("play").textContent = "Pause";
+        raf = requestAnimationFrame(step);
+      };
+      new ResizeObserver(draw).observe(canvas);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stop();
+      });
+      load();
+    </script>
+  </body>
+</html>

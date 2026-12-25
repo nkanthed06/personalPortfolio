@@ -1,0 +1,4 @@
+# Local Wrangler only. Empty values keep both the dashboard and its API closed.
+ACCESS_TEAM_DOMAIN=""
+ACCESS_AUD=""
+ACCESS_OWNER_EMAIL=""
