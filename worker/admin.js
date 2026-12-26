@@ -72,7 +72,7 @@ function filters(params) {
 }
 
 const fields =
-  "session_id,visitor_id,ip,city,region,country,network,browser,device,referrer,ref,start_ms,end_ms,last_ms,consent";
+  "session_id,user_no,city,region,country,network,browser,device,referrer,ref,start_ms,end_ms,last_ms,consent";
 async function query(db, path, params) {
   const filter = filters(params);
   if (!filter) return failure(400);

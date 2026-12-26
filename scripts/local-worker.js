@@ -1,6 +1,6 @@
 import { build } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 export const base = "https://nkanthed.com";
 // Only pass the owner to the temporary preview. It has no trusted Access issuer.
@@ -34,10 +34,12 @@ export async function runtime(opts = {}) {
 }
 export async function database(mf) {
   const db = await mf.getD1Database("DB");
-  const sql = readFileSync("migrations/0001_traffic.sql", "utf8").replace(/^--.*$/gm, "");
-  const statements = sql.match(
-    /CREATE TRIGGER[\s\S]*?END;|(?:PRAGMA|CREATE (?:TABLE|INDEX))[\s\S]*?;/g,
-  );
-  for (const stmt of statements) await db.prepare(stmt).run();
+  for (const file of readdirSync("migrations").sort()) {
+    const sql = readFileSync("migrations/" + file, "utf8").replace(/^--.*$/gm, "");
+    const statements = sql.match(
+      /^CREATE TRIGGER[\s\S]*?END;|^(?:PRAGMA|CREATE|ALTER|UPDATE|INSERT)[\s\S]*?;/gm,
+    );
+    for (const stmt of statements) await db.prepare(stmt).run();
+  }
   return db;
 }

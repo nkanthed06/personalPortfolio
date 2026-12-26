@@ -91,9 +91,9 @@ export async function collect(request, env) {
   if (!sameOrigin(request, env)) return deny(403);
   if (!/^application\/json\b/i.test(request.headers.get("content-type") || "")) return deny(415);
   if (!env.DB) return deny(503);
-  const ip = text(request.headers.get("CF-Connecting-IP"), 64);
-  if (env.TELEMETRY_LIMIT && !(await env.TELEMETRY_LIMIT.limit({ key: ip || "unknown" })).success)
-    return deny(429);
+  // The address is only a short-lived rate-limit key. It is never written to the database.
+  const key = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (env.TELEMETRY_LIMIT && !(await env.TELEMETRY_LIMIT.limit({ key })).success) return deny(429);
   let b;
   try {
     b = await limitedJSON(request);
@@ -121,14 +121,22 @@ export async function collect(request, env) {
   const cf = request.cf || {};
   const [browser, device] = platform(request.headers.get("User-Agent") || "");
   const q = (sql, ...values) => env.DB.prepare(sql).bind(...values);
+  // Someone who accepted keeps the same user number on later visits. Every other
+  // visit is saved without one, and a database trigger assigns the next number.
+  // Withdrawing consent also separates this visit from the person's earlier ones.
   // A private writer capability is independent of the public room ID. Higher
   // sequence numbers win if an unload beacon overtakes an older in-flight POST.
   const batch = [
     q(
       `INSERT INTO visits
-    (session_id,writer,seq,consent,visitor_id,ip,city,region,country,network,browser,device,referrer,ref,start_ms,last_ms,end_ms)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    (session_id,writer,seq,consent,visitor_id,user_no,city,region,country,network,browser,device,referrer,ref,start_ms,last_ms,end_ms)
+    VALUES (?,?,?,?,?,(SELECT min(user_no) FROM visits WHERE visitor_id=?),?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(session_id) DO UPDATE SET
+      user_no=CASE
+        WHEN excluded.visitor_id IS NOT NULL THEN COALESCE(excluded.user_no,visits.user_no)
+        WHEN visits.visitor_id IS NOT NULL AND EXISTS
+          (SELECT 1 FROM visits v WHERE v.user_no=visits.user_no AND v.session_id<>visits.session_id) THEN NULL
+        ELSE visits.user_no END,
       seq=excluded.seq,consent=excluded.consent,visitor_id=excluded.visitor_id,last_ms=excluded.last_ms,end_ms=excluded.end_ms
     WHERE visits.writer=excluded.writer AND visits.seq<excluded.seq`,
       b.id,
@@ -136,7 +144,7 @@ export async function collect(request, env) {
       b.seq,
       b.choice,
       accepted ? b.visitor : null,
-      ip,
+      accepted ? b.visitor : null,
       text(cf.city),
       text(cf.region),
       text(cf.country, 4),

@@ -82,7 +82,8 @@ test("Access issuer, audience, expiry, signature, and exact owner protect visits
   const list = await (await get("/api/visits?location=san%20diego")).json();
   assert.equal(list.total, 1);
   const v = list.visits[0];
-  assert.equal(v.ip, "192.0.2.13");
+  assert.equal(v.user_no, 1);
+  assert.ok(!("ip" in v) && !("visitor_id" in v));
   assert.equal(v.city, "San Diego");
   assert.equal(v.samples, 2);
   assert.ok(!("writer" in v));
@@ -120,7 +121,9 @@ test("Access issuer, audience, expiry, signature, and exact owner protect visits
     throw Error(doc.querySelector("#error").textContent || "Dashboard timed out");
   };
   await until(() => !doc.querySelector("#play").disabled);
-  assert.match(doc.querySelector("#meta").textContent, /192.0.2.13/);
+  assert.match(doc.querySelector("#meta").textContent, /User 1/);
+  assert.match(doc.querySelector(".visit strong").textContent, /^User 1$/);
+  assert.doesNotMatch(doc.body.textContent, /192\.0\.2\.13|IP address/);
   assert.equal(doc.querySelector("#meta em"), null);
   doc.querySelector("#play").click();
   assert.equal(doc.querySelector("#play").textContent, "Pause");

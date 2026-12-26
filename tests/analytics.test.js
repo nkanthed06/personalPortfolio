@@ -13,7 +13,9 @@ test("D1 collects trusted visit data independent of sockets, gates samples, and 
   let v = await db.prepare("SELECT * FROM visits").first();
   assert.equal(v.city, "San Diego");
   assert.equal(v.network, "Example ISP");
-  assert.equal(v.ip, "192.0.2.13");
+  assert.equal(v.user_no, 1);
+  assert.ok(!JSON.stringify(v).includes("192.0.2.13"));
+  assert.ok(!JSON.stringify(v).includes("spoofed"));
   assert.equal(v.visitor_id, null);
   assert.equal(v.referrer, "https://ref.example/start");
   assert.equal(v.device, "Mobile");
@@ -61,4 +63,40 @@ test("D1 collects trusted visit data independent of sockets, gates samples, and 
     .prepare("SELECT sum(visits) AS n,sum(samples) AS s,sum(actions) AS a FROM totals")
     .first();
   assert.deepEqual([totals.n, totals.s, totals.a], [1, 6, 4]);
+});
+
+test("visitors are numbered, and only people who accept keep their number", async (t) => {
+  const mf = await runtime({ d1Databases: ["DB"] });
+  t.after(() => mf.dispose());
+  const db = await database(mf);
+  const visit = () => ({ ...session(), id: crypto.randomUUID(), writer: crypto.randomUUID(), seq: 1 });
+  const number = (b) =>
+    db.prepare("SELECT user_no FROM visits WHERE session_id=?").bind(b.id).first("user_no");
+  const visitor = crypto.randomUUID();
+  const first = visit(),
+    second = visit(),
+    third = visit(),
+    fourth = visit();
+  await submit(mf, first);
+  await submit(mf, second);
+  assert.deepEqual([await number(first), await number(second)], [1, 2]);
+  // Accepting keeps the number this visit already has.
+  await submit(mf, { ...first, seq: 2, choice: "accept", visitor });
+  assert.equal(await number(first), 1);
+  // The same browser returns as the same user. Someone who declined gets a new number.
+  await submit(mf, { ...third, choice: "accept", visitor });
+  await submit(mf, { ...fourth, choice: "decline" });
+  assert.deepEqual([await number(third), await number(fourth)], [1, 3]);
+  // Withdrawing consent separates the current visit from earlier ones.
+  await submit(mf, { ...third, seq: 2, choice: "decline" });
+  assert.deepEqual([await number(first), await number(third)], [1, 4]);
+  await submit(mf, { ...third, seq: 3, choice: "decline" });
+  assert.equal(await number(third), 4);
+  // Expired visits never free up a number.
+  await db.prepare("DELETE FROM visits").run();
+  const later = visit();
+  await submit(mf, later);
+  assert.equal(await number(later), 5);
+  const columns = (await db.prepare("SELECT name FROM pragma_table_info('visits')").all()).results;
+  assert.ok(!columns.some((c) => c.name === "ip"));
 });

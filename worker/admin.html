@@ -366,6 +366,7 @@
       const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
       const where = (v) =>
         [v.city, v.region, v.country].filter(Boolean).join(", ") || "Unknown location";
+      const user = (v) => "User " + v.user_no;
       const create = (tag, value) => {
         const el = document.createElement(tag);
         el.textContent = value;
@@ -489,8 +490,8 @@
       function describe(v) {
         $("meta").replaceChildren();
         const fields = {
+          User: user(v),
           Location: where(v),
-          "IP address": v.ip,
           Network: v.network,
           Device: [v.browser, v.device].join(" · "),
           Started: format(v.start_ms),
@@ -498,7 +499,6 @@
           Referrer: v.referrer || "Direct",
           "Referral tag": v.ref,
           Consent: v.consent,
-          Visitor: v.visitor_id,
           Session: v.session_id,
         };
         for (const [k, value] of Object.entries(fields)) {
@@ -586,7 +586,8 @@
             btn.className = "visit";
             btn.append(
               create("time", format(v.start_ms)),
-              create("strong", where(v)),
+              create("strong", user(v)),
+              create("small", where(v)),
               create("small", v.browser + " · " + v.device + " · " + v.samples + " samples"),
             );
             if (v === selected) btn.setAttribute("aria-current", "true");
