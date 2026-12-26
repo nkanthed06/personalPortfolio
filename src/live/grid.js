@@ -116,7 +116,8 @@ export function grid(canvas, map, invalidate, layoutChanged) {
     const visible = boxes.filter((b) => b.top < sy + h && b.top + b.height > sy);
     const areas = visible.filter((b) => b.id !== "page");
     const bright = [];
-    ctx.fillStyle = "rgba(48, 102, 125, .18)";
+    // Barely visible at rest. Wakes draw their own brighter dots.
+    ctx.fillStyle = "rgba(48, 102, 125, .07)";
     ctx.beginPath();
     for (const b of visible) {
       const x0 = b.left - sx,

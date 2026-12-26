@@ -1,6 +1,6 @@
 # Nirav Kanthed · Personal portfolio
 
-The full-screen koi entrance, fonts, navigation and content live in `index.html`. Vite bundles the vanilla JavaScript and CSS in `src/live/`. The old wireframe modules are retained for reference and excluded from the build.
+The dithered koi, navigation and content live in `index.html`. The koi texture, still image and Shippori Mincho font are in `public/`. Vite bundles the vanilla JavaScript and CSS in `src/live/`. The old wireframe modules are retained for reference and excluded from the build.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ The preview reads the owner's email from the gitignored `.dev.vars` file. It ret
 
 ## Check the experience
 
-Open the homepage at the top. The two koi swim in once, then remain still. Clicking the fish during the swim or after it ends has no effect. Scroll to About, follow Back to top, and check that the fish stay still. A fresh load of the homepage plays the entrance again. Reduced motion and direct links to lower sections skip the swim. Bookmarks for `#skills`, `#education` and `#contact` now land on `#about`.
+Open the homepage at the top. The two koi swim in, settle into a circle and keep swimming gently in place. Move the mouse over a fish to scatter it into pixels, and click to send out a ripple. Scroll to About, follow Back to top, and check that the entrance does not repeat. A fresh load of the homepage plays it again. Direct links to lower sections skip the entrance, and reduced motion shows one still frame. The animation pauses while the first screen is out of view. Bookmarks for `#skills`, `#education` and `#contact` now land on `#about`.
 
 1. Put a wide window and a narrow window side by side. Click Experience in both and open Amazon in just one. Move over its heading, then over an expanded bullet. The second window shows the heading cursor and hides the bullet cursor until the entry is open there too.
 2. Move slowly and quickly in different directions. Dots follow the motion and settle on idle. Scrolling and disclosure changes reset movement history. With reduced motion, dots stay still. Touch contacts never create outbound positions. Disconnect one window or hide it for more than 4.5 seconds and check the other.
@@ -36,7 +36,7 @@ Open the homepage at the top. The two koi swim in once, then remain still. Click
 ## How it works
 
 - `src/live/schema.js` defines stable anchor names and fixed grid dimensions for Home, Experience, Projects, About and the surrounding space. Navigation belongs to Home. The contact links and footer belong to About. Keep entry slugs stable when editing the inline role and project arrays. Register new entries and parts in the schema too. The tests compare it with the generated DOM.
-- `grid.js` draws only the visible portion of each region on one background canvas. Mobile sampling changes density while keeping the logical row and column numbers. The koi use a separate temporary canvas with the original still underneath it.
+- `grid.js` draws only the visible portion of each region on one background canvas. Mobile sampling changes density while keeping the logical row and column numbers. The koi use a separate small canvas, scaled up without smoothing and colored with 8 by 8 Bayer dithering. `public/koi-still.png` is the fallback without JavaScript.
 - `motion.js` and `peers.js` remap anchor fractions locally. Mouse updates carry an anchor, two fractions and a millisecond timestamp. Velocity uses local page coordinates and elapsed seconds. A gap or layout change resets the vector. Heading is in radians, with right at zero and down at π/2. Idle heading is null. Trails fade within 330 ms and the drawing loop sleeps once settled.
 - `/api/live` upgrades same-origin requests to the room in `worker/room.js`. Peers receive temporary random colors and identifiers. At most 32 concurrent peers join. Live points are limited to 30 per second per connection and 384 bytes per message. Reconnects use randomized backoff. The room stores only short-lived connection state and never receives the analytics payload.
 - `/api/analytics` accepts independent, bounded same-origin POSTs. The Worker uses Cloudflare request metadata for IP, approximate location and network. A random, private per-visit writer value guards updates. Browser, device, referrer, referral tag, section views and durations, disclosure opens and link clicks are collected even if recording is declined. Referrer queries and fragments are stripped.

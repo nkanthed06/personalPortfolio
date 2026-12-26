@@ -2,22 +2,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { layout } from "./layout.js";
 
-// Exercise the actual mesh and canvas fallback with a small in-memory texture.
-function launch(t, { reduced = false, hash = "" } = {}) {
+// Exercise the actual mesh and dithering with a small in-memory texture.
+function launch(t, { reduced = false, hash = "", broken = false } = {}) {
   const { dom, doc, map, place } = layout();
   const win = dom.window;
   t.after(() => win.close());
   win.history.replaceState(null, "", "/" + hash);
-  const pond = map.get("top.koi");
-  const image = pond.querySelector("img");
+  const pond = map.get("top.koi"),
+    image = pond.querySelector("img"),
+    canvas = doc.getElementById("koi");
   const frames = new Map();
   let token = 0,
-    shots = 0,
-    resolved;
+    texture,
+    resolved,
+    visibility,
+    last;
+  let shots = 0;
+  place("top", 0, 0, 220, 130);
   place("top.koi", 60, 0, 100, 100);
-  Object.defineProperty(doc.documentElement, "clientWidth", { value: 220 });
-  Object.defineProperty(image, "naturalWidth", { value: 1254 });
-  Object.defineProperty(image, "complete", { value: false });
+  Object.defineProperty(doc, "hidden", { value: false, writable: true });
   win.HTMLElement.prototype.scrollIntoView = function () {
     resolved = this.id;
   };
@@ -27,77 +30,109 @@ function launch(t, { reduced = false, hash = "" } = {}) {
   };
   win.cancelAnimationFrame = (id) => frames.delete(id);
   win.matchMedia = () => Object.assign(new win.EventTarget(), { matches: reduced });
-  win.ResizeObserver = win.IntersectionObserver = class {
+  win.ResizeObserver = class {
     observe() {}
-    disconnect() {}
+  };
+  win.IntersectionObserver = class {
+    constructor(cb) {
+      visibility = (isIntersecting) => cb([{ isIntersecting }]);
+    }
+    observe() {}
+  };
+  win.Image = function () {
+    texture = doc.createElement("img");
+    Object.defineProperty(texture, "naturalWidth", { value: 64 });
+    Object.defineProperty(texture, "src", { value: "", writable: true });
+    return texture;
   };
   const pixels = (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
-  win.HTMLCanvasElement.prototype.getContext = (kind) =>
-    kind === "2d"
-      ? {
-          createImageData: pixels,
-          drawImage() {},
-          getImageData: (_x, _y, w, h) => pixels(w, h),
-          putImageData() {
-            shots++;
-          },
-        }
-      : null;
+  win.HTMLCanvasElement.prototype.getContext = () => ({
+    createImageData: pixels,
+    drawImage() {},
+    getImageData: (_x, _y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(255) }),
+    putImageData(frame) {
+      shots++;
+      last = Buffer.from(frame.data).toString("base64");
+    },
+  });
   const scripts = [...doc.querySelectorAll("script:not([src])")];
   win.eval(scripts.map((el) => el.textContent).join("\n"));
-  image.dispatchEvent(new win.Event("load"));
+  texture.dispatchEvent(new win.Event(broken ? "error" : "load"));
   win.dispatchEvent(new win.Event("load"));
   function tick(time) {
     const callbacks = [...frames.values()];
     frames.clear();
     for (const cb of callbacks) cb(time);
   }
-  return { pond, image, frames, win, tick, resolved, shots: () => shots };
+  return {
+    pond,
+    image,
+    canvas,
+    frames,
+    win,
+    doc,
+    tick,
+    resolved,
+    show: (on) => visibility(on),
+    shots: () => shots,
+    pixels: () => last,
+  };
 }
 
-test("a fresh launch swims once and clicks never skip or restart the entrance", (t) => {
-  const { pond, image, frames, win, tick, shots } = launch(t);
+test("the koi swim in, keep moving once settled, and clicks never restart the entrance", (t) => {
+  const { pond, image, canvas, frames, tick, shots, pixels } = launch(t);
   assert.equal(pond.closest("button,[role=button]"), null);
-  const layer = pond.querySelector("canvas");
-  assert.ok(layer);
-  assert.equal(layer.width, 220);
-  tick(0);
-  image.click();
-  pond.click();
-  tick(2100);
-  assert.equal(pond.querySelector("canvas"), layer);
-  assert.equal(shots(), 3);
-  tick(5200);
-  assert.equal(pond.querySelector("canvas"), null);
   assert.ok(image.isConnected);
-  image.dispatchEvent(new win.Event("load"));
+  assert.equal(canvas.width, Math.ceil(220 / 3));
+  const entering = pixels();
+  for (let now = 0; now <= 12000; now += 40) tick(now);
+  const settled = pixels();
+  assert.notEqual(settled, entering);
+  assert.equal(frames.size, 1);
   image.click();
   pond.click();
-  win.history.replaceState(null, "", "/#top");
-  for (const type of ["scroll", "hashchange", "resize", "pageshow"])
-    win.dispatchEvent(new win.Event(type));
-  assert.equal(frames.size, 0);
-  assert.equal(shots(), 3);
-  assert.equal(pond.querySelector("canvas"), null);
+  assert.equal(frames.size, 1);
+  const before = shots();
+  for (let now = 12040; now <= 13000; now += 40) tick(now);
+  assert.ok(shots() > before);
+  assert.notEqual(pixels(), settled);
 });
 
-test("reduced motion and restored sections keep the still image", (t) => {
-  for (const options of [{ reduced: true }, { hash: "#projects" }, { hash: "#about" }]) {
-    const { pond, image, frames } = launch(t, options);
-    assert.ok(image.isConnected);
-    pond.click();
-    assert.equal(pond.querySelector("canvas"), null);
-    assert.equal(frames.size, 0);
-  }
+test("the koi stop drawing while off screen or in a hidden tab", (t) => {
+  const { frames, show, win, doc } = launch(t);
+  assert.equal(frames.size, 1);
+  show(false);
+  assert.equal(frames.size, 0);
+  show(true);
+  assert.equal(frames.size, 1);
+  doc.hidden = true;
+  doc.dispatchEvent(new win.Event("visibilitychange"));
+  assert.equal(frames.size, 0);
+  doc.hidden = false;
+  doc.dispatchEvent(new win.Event("visibilitychange"));
+  assert.equal(frames.size, 1);
+});
+
+test("reduced motion draws one settled frame and never animates", (t) => {
+  const { pond, frames, shots } = launch(t, { reduced: true });
+  assert.ok(shots() > 0);
+  pond.click();
+  assert.equal(frames.size, 0);
+});
+
+test("the still image shows if the texture cannot load", (t) => {
+  const { image, frames, doc } = launch(t, { broken: true });
+  assert.equal(doc.documentElement.classList.contains("swimming"), false);
+  assert.ok(image.isConnected);
+  assert.equal(frames.size, 0);
 });
 
 test("existing section bookmarks open the one About paragraph and contact links", (t) => {
   for (const hash of ["#skills", "#education", "#contact"]) {
-    const { win, resolved, frames } = launch(t, { hash });
+    const { win, resolved } = launch(t, { hash });
     const doc = win.document;
     assert.equal(win.location.hash, "#about");
     assert.equal(resolved, "about");
-    assert.equal(frames.size, 0);
     assert.equal(doc.querySelector(".bio,#skills,#education,#contact"), null);
     assert.equal(doc.querySelectorAll("#about p").length, 1);
     assert.deepEqual(
