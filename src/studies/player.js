@@ -5,7 +5,7 @@ const FRAME = 1000 / 30;
 // Each drawn pixel covers whole device pixels, so the drawing stays sharp at any
 // display scaling. coarse enlarges the pixels on slower computers.
 export function fit(width, dpr = 1, coarse = 0) {
-  const pixel = Math.max(1, Math.round(dpr / 1.5)) + coarse;
+  const pixel = Math.max(1, Math.floor(dpr * (width < 360 ? 1.5 : 2))) + coarse;
   const w = Math.max(6, 6 * Math.floor((width * dpr + 0.01) / (6 * pixel)));
   return { w, h: (w * 5) / 6, size: pixel / dpr };
 }
