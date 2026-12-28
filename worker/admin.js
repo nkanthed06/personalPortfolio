@@ -39,7 +39,7 @@ export async function authorized(req, env) {
     return false;
   }
 }
-const headers = {
+export const headers = {
   "Cache-Control": "private, no-store, max-age=0",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",

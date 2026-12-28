@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "personalportfolio",
   "main": "worker/index.js",
+  "build": {
+    "command": "node scripts/build-insights.js"
+  },
   "compatibility_date": "2026-10-18",
   "assets": {
     "binding": "ASSETS",
@@ -16,13 +19,19 @@
   },
   "vars": {
     "SITE_ORIGIN": "https://nkanthed.com",
-    "WWW_ORIGIN": "https://www.nkanthed.com"
+    "WWW_ORIGIN": "https://www.nkanthed.com",
+    "INSIGHTS_RAW_DAYS": "30",
+    "INSIGHTS_SUMMARY_DAYS": "90"
   },
   "durable_objects": {
     "bindings": [
       {
         "name": "ROOM",
         "class_name": "PondRoom"
+      },
+      {
+        "name": "INSIGHTS",
+        "class_name": "InsightsHub"
       }
     ]
   },
@@ -31,6 +40,12 @@
       "tag": "v1",
       "new_sqlite_classes": [
         "PondRoom"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "InsightsHub"
       ]
     }
   ],

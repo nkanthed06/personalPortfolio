@@ -1,11 +1,16 @@
 import { analytics } from "./analytics.js";
 import { presence } from "./peers.js";
+import { insights } from "./insights.js";
+import { palette } from "./schema.js";
 import "./live.css";
 import { bindAnchors, grid } from "./grid.js";
 import { Wakes, localPointer } from "./motion.js";
 
-// Visit logging is paused while the site is being finished. Turning it on again
-// also needs the privacy notice, which analytics() shows, and the footer button.
+// Visitors never see each other's cursors. The room in worker/room.js refuses
+// connections as well until its SHARE_CURSORS setting is "on".
+const SHARE_CURSORS = import.meta.env?.VITE_SHARE_CURSORS === "on";
+// The first version of visit logging, replaced by the opt-in recorder in insights.js.
+// It shares the notice with it, so only one of the two can run.
 const LOG_VISITS = false;
 
 const map = bindAnchors(document),
@@ -33,7 +38,7 @@ try {
   if (LOG_VISITS) {
     document.getElementById("privacy-settings").hidden = false;
     stats = analytics(map);
-  }
+  } else insights();
 } catch {
   const note = document.getElementById("privacy-note");
   note.hidden = false;
@@ -44,14 +49,13 @@ try {
     note.hidden = false;
   });
 }
-// Keep the bottom navigation and contact links above the notice at any zoom.
-const notice = document.getElementById("privacy-note");
-function reserveNoticeSpace() {
-  document.documentElement.style.setProperty("--notice-space", notice.offsetHeight + "px");
-}
-reserveNoticeSpace();
-new ResizeObserver(reserveNoticeSpace).observe(notice);
-const live = presence(map, wakes, invalidate, reduced);
+const alone = {
+  color: palette[1],
+  move() {},
+  rebase() {},
+  draw: () => false,
+};
+const live = SHARE_CURSORS ? presence(map, wakes, invalidate, reduced) : alone;
 const pointer = localPointer(
   map,
   (point, screen, v, dot, now, fresh) => {

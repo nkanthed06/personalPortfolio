@@ -1,5 +1,9 @@
 import { base } from "../scripts/local-worker.js";
-export { base, runtime, database } from "../scripts/local-worker.js";
+import { runtime as start } from "../scripts/local-worker.js";
+export { base, database } from "../scripts/local-worker.js";
+// Shared cursors are off on the site. These tests cover the code while it is kept.
+export const runtime = (opts = {}) =>
+  start({ ...opts, bindings: { SHARE_CURSORS: "on", ...opts.bindings } });
 export const socket = (mf, origin = base) =>
   mf.dispatchFetch(base + "/api/live", { headers: { Upgrade: "websocket", Origin: origin } });
 export function inbox(res) {
