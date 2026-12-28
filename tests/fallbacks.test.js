@@ -139,7 +139,10 @@ test("touch and pen are not broadcast, and remote pointers work without moving a
 test("offline room and analytics leave local motion, disclosures and navigation working", () => {
   const f = windowFixture({ offline: true });
   f.tick();
-  assert.equal(f.posts.length, 1);
+  // Visit logging is paused, so nothing is sent and no notice appears.
+  assert.equal(f.posts.length, 0);
+  assert.ok(f.doc.getElementById("privacy-note").hidden);
+  assert.ok(f.doc.getElementById("privacy-settings").hidden);
   assert.ok(f.arcs.length);
   f.move("mouse", 315, 459);
   const last = f.win.Date.now();

@@ -4,6 +4,10 @@ import "./live.css";
 import { bindAnchors, grid } from "./grid.js";
 import { Wakes, localPointer } from "./motion.js";
 
+// Visit logging is paused while the site is being finished. Turning it on again
+// also needs the privacy notice, which analytics() shows, and the footer button.
+const LOG_VISITS = false;
+
 const map = bindAnchors(document),
   wakes = new Wakes();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,7 +30,10 @@ function reset() {
 }
 let stats;
 try {
-  stats = analytics(map);
+  if (LOG_VISITS) {
+    document.getElementById("privacy-settings").hidden = false;
+    stats = analytics(map);
+  }
 } catch {
   const note = document.getElementById("privacy-note");
   note.hidden = false;

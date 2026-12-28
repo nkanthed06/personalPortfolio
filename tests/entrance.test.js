@@ -83,7 +83,7 @@ test("the koi swim in, keep moving once settled, and clicks never restart the en
   const { pond, image, canvas, frames, tick, shots, pixels } = launch(t);
   assert.equal(pond.closest("button,[role=button]"), null);
   assert.ok(image.isConnected);
-  assert.equal(canvas.width, Math.ceil(220 / 3));
+  assert.equal(canvas.width, 220);
   const entering = pixels();
   for (let now = 0; now <= 12000; now += 40) tick(now);
   const settled = pixels();
@@ -127,14 +127,17 @@ test("the still image shows if the texture cannot load", (t) => {
   assert.equal(frames.size, 0);
 });
 
-test("existing section bookmarks open the one About paragraph and contact links", (t) => {
+test("existing section bookmarks open About and its contact links", (t) => {
   for (const hash of ["#skills", "#education", "#contact"]) {
     const { win, resolved } = launch(t, { hash });
     const doc = win.document;
     assert.equal(win.location.hash, "#about");
     assert.equal(resolved, "about");
     assert.equal(doc.querySelector(".bio,#skills,#education,#contact"), null);
-    assert.equal(doc.querySelectorAll("#about p").length, 1);
+    assert.deepEqual(
+      [...doc.querySelectorAll("#about h3")].map((h) => h.textContent),
+      ["Education", "What got me interested"],
+    );
     assert.deepEqual(
       [...doc.querySelectorAll("nav a")].map((a) => a.hash),
       ["#experience", "#projects", "#about"],
