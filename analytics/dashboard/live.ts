@@ -76,7 +76,7 @@ export const live: ViewMount = (root, shell) => {
     list.show(rows, (s) => `${s.page}, ${duration(s.clock)}`);
     list.select(chosen ? [chosen] : []);
     sub.textContent = `Shown about ${Math.round(DELAY / 1000)} seconds behind. Only visitors who accepted appear here.`;
-    stage.message(rows.length ? null : "Nobody is being recorded right now. Open the site in another window and accept recording to see yourself.");
+    stage.message(rows.length ? null : "Nobody is being recorded right now. Open the site in another window and accept recording under Privacy settings in the footer to see yourself.");
     if (!rows.length) describe(undefined);
   }
   async function join(row: SessionRow) {

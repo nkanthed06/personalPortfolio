@@ -65,6 +65,10 @@ const accept = async (b) => {
 test("nothing is recorded or stored before the visitor accepts, or after they decline", async () => {
   const b = browser();
   await b.win.site.insights();
+  // Nothing pops up. The footer link opens the question.
+  assert.ok(b.doc.getElementById("privacy-note").hidden);
+  assert.equal(b.doc.getElementById("privacy-settings").hidden, false);
+  b.doc.getElementById("privacy-settings").click();
   assert.equal(b.doc.getElementById("privacy-note").hidden, false);
   b.move(b.map.get("top.title"), 50, 50);
   await b.flush();
@@ -83,6 +87,7 @@ test("nothing is recorded or stored before the visitor accepts, or after they de
 test("without a working backend nobody is asked", async () => {
   const b = browser({ status: 503 });
   await b.win.site.insights();
+  assert.ok(b.doc.getElementById("privacy-settings").hidden);
   assert.ok(b.doc.getElementById("privacy-note").hidden);
   b.win.close();
 });

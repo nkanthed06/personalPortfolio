@@ -106,7 +106,7 @@ export async function insights() {
     else if (hasRecordings()) stop();
     return;
   }
-  // Ask only where there is something to ask about, so static copies stay quiet.
+  // Nothing pops up. The footer offers recording, and only where it can work.
   try {
     const res = await fetch(endpoint + "/status", { cache: "no-store" });
     if (res.status !== 204) return;
@@ -114,7 +114,6 @@ export async function insights() {
     return;
   }
   settings.hidden = false;
-  show();
 }
 function hasRecordings() {
   try {

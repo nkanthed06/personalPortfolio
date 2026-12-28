@@ -58,7 +58,7 @@ Every `/admin` route verifies the Cloudflare Access token for the owner's exact 
 
 ## Privacy and security
 
-- Nothing is recorded or stored before Accept. The recorder is a separate file that is not even downloaded until then.
+- Nothing pops up. Recording is offered by Privacy settings in the footer, and nothing is recorded or stored before Accept. The recorder is a separate file that is not even downloaded until then.
 - Form fields, editable text and `[data-private]` regions are skipped. Keys come from a fixed list of twelve navigation keys. Typed characters have no representation in the schema, so the server would refuse them.
 - Session IDs are random and last until the tab closes, 30 idle minutes, or 11 hours. Sessions are not linked to each other on the server.
 - Each session has a second random key, stored only as a SHA-256 hash. It is needed to add to a session or delete it.
@@ -94,9 +94,9 @@ Draw times cover the drawing code, not the browser's own painting.
 3. In Cloudflare Access, protect `nkanthed.com/admin` and `nkanthed.com/admin/*` for your email only, on every hostname that serves the site.
 4. Set the three values the Worker checks: `npx wrangler secret put ACCESS_TEAM_DOMAIN`, then `ACCESS_AUD` and `ACCESS_OWNER_EMAIL`.
 5. Run `npm run check`, then `npm run build` and `npx wrangler deploy`.
-6. Open the site, accept, and find yourself under Live. Check that a private window without your sign-in cannot open `/admin/insights`.
+6. Open the site, accept under Privacy settings in the footer, and find yourself under Live. Check that a private window without your sign-in cannot open `/admin/insights`.
 
-GitHub Pages serves only static files. There the status check fails, so nobody is asked and nothing is recorded.
+GitHub Pages serves only static files. There the status check fails, so the footer link stays hidden and nothing is recorded.
 
 ## Cost
 

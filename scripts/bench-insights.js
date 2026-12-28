@@ -108,6 +108,8 @@ async function browser(chromium, url) {
   };
   console.log("\nVisitor's page (software rendering, no GPU)");
   const asked = await visitPage(null);
+  await asked.evaluate(() => document.getElementById("privacy-settings").click());
+  await asked.waitForTimeout(300);
   out("Layout shift with the notice shown", (await asked.evaluate(() => window.shift)).toFixed(4));
   await asked.context().close();
   // Alternate, so drift on this machine affects both sides alike.
