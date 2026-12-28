@@ -19,6 +19,12 @@ function makeScreen(){
   const dr=x-r,dg=y-g,db=z-v;
   segments.push({a,b,r,g,v,dr,dg,db,scale:1/(dr*dr+1.18*dg*dg+db*db)});
  }
+ // Three shades between each pair of inks keep the dithering fine.
+ const STEPS=4,shades=[];
+ for(const s of segments){
+  s.first=shades.length;
+  for(let i=0;i<=STEPS;i++)shades.push([s.r+s.dr*i/STEPS,s.g+s.dg*i/STEPS,s.v+s.db*i/STEPS].map(round));
+ }
  const map=new Uint32Array(65536);
  const alpha=new Float32Array(65536);
  for(let i=0;i<65536;i++){
@@ -28,12 +34,12 @@ function makeScreen(){
    const x=r-s.r,y=g-s.g,z=b-s.v;
    const k=clip01((x*s.dr+1.18*y*s.dg+z*s.db)*s.scale);
    const d=(x-s.dr*k)**2+1.18*(y-s.dg*k)**2+(z-s.db*k)**2;
-   if(d<best){best=d;map[i]=(s.a<<16)|(s.b<<8)|round(k*255)}
+   if(d<best){best=d;map[i]=(s.first<<8)|round(k*255)}
   }
   const dark=1-(.24*r+.61*g+.15*b)/255;
-  alpha[i]=min(1,.51+1.72*dark);
+  alpha[i]=min(1.3,1.05+dark); // Solid shapes stay solid; only soft edges break up.
  }
- // Every written pixel has one exact palette color and full coverage, or is empty.
+ // Every written pixel has one exact shade and full coverage, or is empty.
  return function print(c,w,h){
   const im=c.getImageData(0,0,w,h),buf=im.data;
   for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
@@ -41,7 +47,7 @@ function makeScreen(){
    const v=(buf[i]>>3)<<11|(buf[i+1]>>2)<<5|buf[i+2]>>3;
    const b=map[v];
    if(buf[i+3]*alpha[v]<=255*bayer[(y&7)*8+(x&7)]){buf[i+3]=0;continue}
-   const col=palette[(b&255)>255*bayer[((y+3)&7)*8+((x+5)&7)]?b>>8&255:b>>16];
+   const col=shades[(b>>8)+min(STEPS,(b&255)/255*STEPS+bayer[((y+3)&7)*8+((x+5)&7)]|0)];
    buf[i]=col[0];buf[i+1]=col[1];buf[i+2]=col[2];buf[i+3]=255;
   }
   c.putImageData(im,0,0);

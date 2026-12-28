@@ -1,4 +1,4 @@
-import {PI,TAU,abs,at,back,blue,brush,cachePaint,clip01,cos,ctx,cubic,cycle,dot,exp,fade,floor,fog,gold,hold,interp,ivory,lerp,linear,max,min,navy,noise,oval,paint,path,pow,random,ribbon,silk,sin,sky,smooth,spline,tint,wash} from './shared.js';
+import {PI,TAU,abs,at,back,blue,brush,cachePaint,clip01,cos,ctx,cubic,cycle,dot,exp,fade,floor,fog,gold,hold,ink,interp,ivory,lerp,linear,max,min,navy,noise,oval,paint,path,pow,random,ribbon,silk,sin,sky,smooth,spline,tint,wash} from './shared.js';
 import {flight,sunDisc,vapor} from './sky.js';
 const mountain=cachePaint(780,420,()=>{
  ctx.scale(3,3);ctx.translate(127,15);
@@ -19,6 +19,9 @@ const mountain=cachePaint(780,420,()=>{
  }
  path('M-32 30 L-12 6 L-6 3 L4 1 L11 6 L28 25 L3 14 L-5 25 L-2 14 L-19 26 L-14 16Z','#e6ded2');
  wash(-51,66,54,46,navy,.6);wash(44,27,52,39,silk,.66);
+ // The foot of the mountain dissolves into mist instead of ending on an edge.
+ ctx.globalCompositeOperation='destination-out';
+ ctx.fillStyle=linear(66,97,tint(ink,0),ink);ctx.fillRect(-127,66,254,60);
 });
 function waterBrush(points,color){ribbon(spline(points,4),color)}
 // Phase is in seconds since the shoulder passed the left edge. In the last

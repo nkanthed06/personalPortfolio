@@ -2,12 +2,12 @@
 // waits for the reader before it climbs.
 const FRAME = 1000 / 30;
 
-// Whole CSS pixels per drawn pixel keep the dither pattern even. Small boxes use
-// single pixels to preserve detail.
-export function fit(width) {
-  const pixel = width < 200 ? 1 : width < 280 ? 2 : 3;
-  const w = Math.max(6, 6 * Math.floor(width / (6 * pixel)));
-  return { pixel, w, h: (w * 5) / 6 };
+// Each drawn pixel covers whole device pixels, so the drawing stays sharp at any
+// display scaling. coarse enlarges the pixels on slower computers.
+export function fit(width, dpr = 1, coarse = 0) {
+  const pixel = Math.max(1, Math.round(dpr / 1.5)) + coarse;
+  const w = Math.max(6, 6 * Math.floor((width * dpr + 0.01) / (6 * pixel)));
+  return { w, h: (w * 5) / 6, size: pixel / dpr };
 }
 
 export function study(box, paint, still) {
@@ -17,16 +17,29 @@ export function study(box, paint, still) {
     last = null,
     seconds = 0,
     near = false,
-    watching = false;
+    watching = false,
+    coarse = 0,
+    costs = [];
 
   const draw = () => paint(canvas, reduce.matches ? still : seconds);
+  function pace(ms) {
+    if (costs.push(ms) < 30) return;
+    const typical = costs.sort((a, b) => a - b)[15];
+    costs = [];
+    if (typical > 22 && coarse < 2) {
+      coarse++;
+      measure();
+    }
+  }
   function next(now) {
     request = 0;
     if (last === null) last = now;
     else if (now - last >= FRAME - 2) {
       seconds += Math.min(0.09, (now - last) / 1000);
       last = now;
+      const began = performance.now();
       draw();
+      pace(performance.now() - began);
     }
     request = requestAnimationFrame(next);
   }
@@ -42,16 +55,17 @@ export function study(box, paint, still) {
     }
   }
   function measure() {
-    const { pixel, w, h } = fit(box.clientWidth);
+    const { w, h, size } = fit(box.clientWidth, devicePixelRatio || 1, coarse);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
-    canvas.style.width = w * pixel + "px";
-    canvas.style.height = h * pixel + "px";
+    canvas.style.width = w * size + "px";
+    canvas.style.height = h * size + "px";
     if (near) draw();
   }
   new ResizeObserver(measure).observe(box);
+  addEventListener("resize", measure); // Zooming changes the pixel ratio.
   new IntersectionObserver(
     (entries) => {
       const { isIntersecting, intersectionRatio } = entries.at(-1);

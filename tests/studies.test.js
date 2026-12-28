@@ -20,10 +20,13 @@ test("each section has its own drawing, described for screen readers", () => {
 });
 
 test("drawings keep whole pixels and fit their box", () => {
-  for (let width = 90; width < 420; width++) {
-    const { pixel, w, h } = fit(width);
-    assert.ok(Number.isInteger(h) && w * pixel <= width);
-  }
+  for (const dpr of [1, 1.25, 1.5, 2, 3])
+    for (let width = 90; width < 420; width++) {
+      const { w, h, size } = fit(width, dpr);
+      assert.ok(Number.isInteger(w) && Number.isInteger(h) && w * size <= width + 0.02);
+      assert.ok(Math.abs(size * dpr - Math.round(size * dpr)) < 1e-9);
+      assert.ok(size <= 1);
+    }
 });
 
 function launch(t, reduced = false) {
@@ -36,6 +39,8 @@ function launch(t, reduced = false) {
   const motion = Object.assign(new EventTarget(), { matches: reduced });
   const fakes = {
     document: doc,
+    devicePixelRatio: 1,
+    addEventListener() {},
     matchMedia: () => motion,
     requestAnimationFrame: (f) => (frames.set(++id, f), id),
     cancelAnimationFrame: (n) => frames.delete(n),
