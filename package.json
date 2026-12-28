@@ -11,13 +11,19 @@
     "test": "node --test tests/*.test.js",
     "dev:ui": "vite",
     "db:local": "wrangler d1 migrations apply DB --local",
-    "check": "npm test && npm run build && wrangler deploy --dry-run",
-    "dev:wrangler": "npm run build && npm run db:local && wrangler dev --local"
+    "check": "npm run types && npm test && npm run build && wrangler deploy --dry-run",
+    "dev:wrangler": "npm run build && npm run db:local && wrangler dev --local",
+    "build:insights": "node scripts/build-insights.js",
+    "dev:insights": "npm run build && node scripts/preview.js --insights",
+    "types": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
+    "bench": "npm run build && node scripts/bench-insights.js"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "esbuild": "^0.27.0",
     "jsdom": "^27.4.0",
     "miniflare": "5.20261217.1",
+    "typescript": "^7.1.2",
     "vite": "^7.3.6",
     "wrangler": "4.177.0"
   },

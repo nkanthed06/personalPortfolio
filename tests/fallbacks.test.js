@@ -10,6 +10,7 @@ const built = await build({
   bundle: true,
   format: "iife",
   loader: { ".css": "empty" },
+  define: { "import.meta.env": '{"VITE_SHARE_CURSORS":"on"}' },
 });
 function windowFixture({ offline = false, reduced = false } = {}) {
   const { dom, doc, map, place } = layout(),
@@ -139,7 +140,7 @@ test("touch and pen are not broadcast, and remote pointers work without moving a
 test("offline room and analytics leave local motion, disclosures and navigation working", () => {
   const f = windowFixture({ offline: true });
   f.tick();
-  // Visit logging is paused, so nothing is sent and no notice appears.
+  // With no analytics backend, nothing is sent and no notice appears.
   assert.equal(f.posts.length, 0);
   assert.ok(f.doc.getElementById("privacy-note").hidden);
   assert.ok(f.doc.getElementById("privacy-settings").hidden);
@@ -182,5 +183,5 @@ test("privacy works and telemetry fails separately when the database is missing"
   const mf = await runtime();
   t.after(() => mf.dispose());
   assert.equal((await submit(mf, session())).status, 503);
-  assert.match(await (await mf.dispatchFetch(base + "/privacy")).text(), /Decline skips/);
+  assert.match(await (await mf.dispatchFetch(base + "/privacy")).text(), /only if you accept/);
 });

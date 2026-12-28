@@ -8,16 +8,19 @@ h1,h2{font-weight:normal;line-height:1.14}h1{font-size:clamp(2.1rem,7vw,3.7rem);
 h2{font-style:italic;margin:1.55em 0 .35em;font-size:1.45rem}p{margin:.5em 0}
 </style><main><a href="/">← Nirav Kanthed</a>
 <h1>Visitor privacy</h1>
-<p>This site logs visits with an approximate location. If you accept, it also records cursor movement. It does not save your IP address.</p>
-<h2>When you visit</h2>
-<p>I use Cloudflare to run this site and understand how it is used. Each visit is listed under a number, such as User 3, with an approximate city, region and country, network, browser and device type, referring site and path, referral tag, visit times, sections viewed, time spent, entries opened and links followed.</p>
-<h2>Live cursors</h2>
-<p>Other people on this page can see your mouse move with a temporary color. They do not receive your location or private analytics. Touch positions are never shared. Live sharing works independently of recording.</p>
+<p>This site records how you use it only if you accept. It never records what you type, and I never save your IP address.</p>
+<h2>If you accept</h2>
+<p>These are saved under a random ID that lasts until you close the tab: cursor movement, clicks, drags, scrolling, touch gestures, time spent on each part of the page, entries opened, window size, whether you are on a computer, tablet or phone, whether the tab is visible, and navigation keys such as Tab, Enter and the arrows.</p>
+<p>I use them to see which parts of the site work. They can show me what you did, but not where you looked or who you are.</p>
+<h2>What is never recorded</h2>
+<p>Letters, numbers or any other text you type, form fields, the clipboard, your location, browser details, or other sites you visit. There is no fingerprinting, and your visits are not linked to each other on the server.</p>
 <h2>Your choice</h2>
-<p>Accept lets me replay sampled cursor positions and movement and saves a random visitor ID in this browser so repeat visits keep the same user number. Decline skips cursor recording, removes the ID and gives each visit a new number. Your choice stays in this browser. Change it using Privacy settings in the footer.</p>
+<p>If you decline, nothing is recorded. You can change your mind at any time with Privacy settings in the footer. Declining later stops recording and deletes every session recorded in this browser. To make that possible, the browser keeps a list of its own session IDs. Clearing your browser data removes that list.</p>
+<h2>Other visitors</h2>
+<p>Nobody else on the site can see your cursor or anything recorded about you.</p>
 <h2>Storage and contact</h2>
-<p>Like any web host, Cloudflare handles your IP address to deliver the site and limit abuse. I do not store it in my visit records.</p>
-<p>Only I can view the private dashboard. Individual records are deleted after 90 days. Summary counts, section times and aggregated dot heatmaps are retained.</p>
+<p>The site runs on Cloudflare, which handles your IP address to deliver pages and limit abuse. It is not part of the recordings.</p>
+<p>Only I can view the recordings. Cursor paths and events are deleted after 30 days. Per-session totals, such as time and clicks on each part of the page, are deleted after 90 days.</p>
 <p><a href="mailto:niravkanthed2@gmail.com">niravkanthed2@gmail.com</a></p>
 </main></html>`;
 export const privacy = () =>

@@ -12,6 +12,9 @@ export function sameOrigin(req, env) {
 export const deny = (status) =>
   new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 export function upgrade(req, env) {
+  // Visitors do not see each other. Set SHARE_CURSORS to "on" here and in
+  // src/live/main.js to bring shared cursors back.
+  if (env.SHARE_CURSORS !== "on") return deny(404);
   if (!sameOrigin(req, env)) return deny(403);
   if (req.method !== "GET" || req.headers.get("Upgrade")?.toLowerCase() !== "websocket")
     return deny(426);
