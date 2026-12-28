@@ -40,7 +40,6 @@ export const parts = {
     github: ".contact-links a:nth-child(2)",
     linkedin: ".contact-links a:nth-child(3)",
     home: 'a[href="#top"]',
-    copyright: ".copyright",
     location: ".places",
   },
 };

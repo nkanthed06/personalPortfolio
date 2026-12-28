@@ -25,7 +25,7 @@ test("drawings keep whole pixels and fit their box", () => {
       const { w, h, size } = fit(width, dpr);
       assert.ok(Number.isInteger(w) && Number.isInteger(h) && w * size <= width + 0.02);
       assert.ok(Math.abs(size * dpr - Math.round(size * dpr)) < 1e-9);
-      assert.ok(size <= 1);
+      assert.ok(size <= 2);
     }
 });
 

@@ -19,8 +19,8 @@ function makeScreen(){
   const dr=x-r,dg=y-g,db=z-v;
   segments.push({a,b,r,g,v,dr,dg,db,scale:1/(dr*dr+1.18*dg*dg+db*db)});
  }
- // Three shades between each pair of inks keep the dithering fine.
- const STEPS=4,shades=[];
+ // One shade between each pair of inks softens the dithering.
+ const STEPS=2,shades=[];
  for(const s of segments){
   s.first=shades.length;
   for(let i=0;i<=STEPS;i++)shades.push([s.r+s.dr*i/STEPS,s.g+s.dg*i/STEPS,s.v+s.db*i/STEPS].map(round));
@@ -37,7 +37,7 @@ function makeScreen(){
    if(d<best){best=d;map[i]=(s.first<<8)|round(k*255)}
   }
   const dark=1-(.24*r+.61*g+.15*b)/255;
-  alpha[i]=min(1.3,1.05+dark); // Solid shapes stay solid; only soft edges break up.
+  alpha[i]=min(1.2,.86+1.2*dark); // Dark shapes print solid; pale ones keep a few gaps.
  }
  // Every written pixel has one exact shade and full coverage, or is empty.
  return function print(c,w,h){
