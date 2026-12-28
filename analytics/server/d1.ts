@@ -21,6 +21,10 @@ export class D1Store implements Store {
     return this.db.prepare(sql).bind(...values);
   }
 
+  async ready() {
+    await this.q("SELECT sid FROM insight_sessions LIMIT 1").all();
+  }
+
   async append(b: Batch, now: number): Promise<Appended> {
     const hash = await sha256(b.key);
     const [found, gone] = await this.db.batch<Record<string, unknown>>([

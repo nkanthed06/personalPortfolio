@@ -32,6 +32,8 @@ export interface Retention {
 
 /** Everything the engine needs from a database. Implement it to use another one. */
 export interface Store {
+  /** Resolves once the tables exist, and rejects otherwise. */
+  ready(): Promise<void>;
   append(batch: Batch, now: number): Promise<Appended>;
   forget(sessions: ReadonlyArray<{ sid: string; key: string }>, now: number): Promise<string[]>;
   sessions(range: { from: number; to: number; activeSince?: number; limit: number }): Promise<SessionRow[]>;

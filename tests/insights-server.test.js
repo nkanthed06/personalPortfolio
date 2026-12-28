@@ -126,6 +126,12 @@ test("the hourly job summarizes quiet sessions, then expires paths before totals
   assert.equal((await (await admin("summaries")).json()).length, 2);
 });
 
+test("recording is not offered before the database has its tables", async (t) => {
+  const mf = await runtime({ d1Databases: ["DB"] });
+  t.after(() => mf.dispose());
+  assert.equal((await mf.dispatchFetch(base + "/api/insights/status")).status, 503);
+});
+
 test("visitors cannot open the shared-cursor room", async (t) => {
   const mf = await runtime({ bindings: { SHARE_CURSORS: "off" } });
   t.after(() => mf.dispose());

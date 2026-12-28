@@ -42,7 +42,10 @@ async function readJson(request: Request, max: number): Promise<{ value: unknown
 }
 
 export async function ingest(request: Request, route: string, deps: IngestDeps): Promise<Response> {
-  if (route === "status") return reply(request.method !== "GET" ? 405 : deps.store ? 204 : 503);
+  if (route === "status") {
+    if (request.method !== "GET") return reply(405);
+    return reply(await (deps.store?.ready().then(() => 204, () => 503) ?? 503));
+  }
   if (route !== "batch" && route !== "forget") return reply(404);
   if (request.method !== "POST") return reply(405);
   if (!deps.sameOrigin(request)) return reply(403);

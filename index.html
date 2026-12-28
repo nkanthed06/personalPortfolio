@@ -107,15 +107,13 @@ h4{font-size:1.1em}
 .story li p{color:var(--dimmer);margin-top:.3em}
 .intro a:hover{ text-decoration-color:currentColor }
 footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
-.link-row,.fine,.contact-links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 2rem}
+.link-row,.contact-links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 2rem}
 .link-row{font-size:clamp(1.1rem,1.45vw,1.8rem)}
 .contact-links{column-gap:clamp(1.7rem,3.6vw,4.5rem)}
 .link-row i{position:relative;display:inline-block;height:.47em;width:.47em;border-top:1.2px solid;border-right:1.2px solid;margin:0 0 .02em .4em}
 .link-row i:before{content:'';position:absolute;width:140%;height:1.2px;background:currentColor;right:0;top:-.5px;transform-origin:right center;transform:rotate(-45deg)}
 .up i{transform:rotate(-45deg);margin-left:.6em}
-.fine{margin-top:.7rem;gap:.5em 1.4em;font-size:clamp(.88rem,.95vw,1rem);color:var(--dimmer)}
-.fine button{padding:.55rem 0}
-.fine:not(:has(button:not([hidden]))){display:none}
+.link-row button{padding:.55rem 0;color:var(--dimmer)}
 
 @media(max-width:1050px){:root{--width:86vw}}
 @media(max-width:800px),(max-aspect-ratio:1/1){
@@ -132,7 +130,6 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
  .link-row{gap:1rem 2rem}
  .contact-links{column-gap:6vw;font-size:clamp(1rem,4.5vw,1.2rem)}
  .up{color:var(--dimmer);font-size:1rem}
- .fine{column-gap:1rem}
 }
 @media(max-width:605px){
  .record{display:block;line-height:1.13}
@@ -140,7 +137,6 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
  .note{padding-right:.7em;font-size:1.06rem}
  .description{font-size:1.06rem}
  .link-row{gap:.6rem;flex-direction:column;align-items:flex-start}
- .fine{margin-top:.3rem}
 }
 @media(max-height:520px) and (orientation:landscape){
  #top{min-height:calc(11rem + var(--notice-space));align-items:flex-end;flex-direction:row;justify-content:space-between;padding:0 max(4vw,env(safe-area-inset-right)) calc(max(4svh,env(safe-area-inset-bottom)) + var(--notice-space)) max(4vw,env(safe-area-inset-left))}
@@ -207,10 +203,8 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
             <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/nkanthed5/">LinkedIn<i aria-hidden="true"></i></a>
           </div>
           <span class="places small">San Diego, CA · San Francisco, CA · Seattle, WA</span>
+          <button class="small" data-private id="privacy-settings" type="button" hidden>Privacy settings</button>
           <a class="up" href="#top">Back to top<i aria-hidden="true"></i></a>
-        </div>
-        <div class="fine">
-          <button data-private id="privacy-settings" type="button" hidden>Privacy settings</button>
         </div>
       </footer>
     </section>
