@@ -15,7 +15,7 @@ export const site: ReportConfig & { name: string; anchorAttribute: string; names
   },
   names: {
     top: "Home", "top.koi": "Koi", "top.title": "Name", experience: "Experience", projects: "Projects", about: "About",
-    "experience.amazon": "Amazon", "experience.ibm": "IBM", "experience.sanquest": "SanQuest", "experience.lemn": "LEMN Lab",
+    "experience.amazon": "Amazon", "experience.ibm": "IBM", "experience.sanquest": "SanQuest", "experience.lemn": "Lemn Lab",
     "projects.tokenlenz": "TokenLenz", "projects.reviewready": "ReviewReady", "projects.jobs": "Job Tracker",
     "projects.crime": "San Diego Crime Map", "projects.power": "U.S. Power Outages", "projects.boston": "Boston Bike Explorer",
   },

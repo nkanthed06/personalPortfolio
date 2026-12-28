@@ -35,9 +35,9 @@ test("different windows follow the same paragraph with asymmetric disclosures", 
   await send(capture(wide.map.get(anchor), 882, 663, now));
   assert.deepEqual(remote.screen, { x: 170, y: 114 });
   assert.equal(remote.dot.region, "projects");
-  wide.place("about.intro", 60, 24, 500, 36);
-  narrow.place("about.intro", 22, 28, 250, 80);
-  await send(capture(wide.map.get("about.intro"), 185, 42, now + 34));
+  wide.place("about.story", 60, 24, 500, 36);
+  narrow.place("about.story", 22, 28, 250, 80);
+  await send(capture(wide.map.get("about.story"), 185, 42, now + 34));
   assert.ok(remote.screen.x > 84.5 && remote.screen.x < 170);
   wide.place(extra, 12, 140, 300, 80);
   narrow.place(extra, 16, 90, 320, 140);

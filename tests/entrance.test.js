@@ -136,8 +136,9 @@ test("existing section bookmarks open About and its contact links", (t) => {
     assert.equal(doc.querySelector(".bio,#skills,#education,#contact"), null);
     assert.deepEqual(
       [...doc.querySelectorAll("#about h3")].map((h) => h.textContent),
-      ["Education", "What got me interested"],
+      ["UC San Diego"],
     );
+    assert.equal(doc.querySelectorAll("#about .story").length, 1);
     assert.deepEqual(
       [...doc.querySelectorAll("nav a")].map((a) => a.hash),
       ["#experience", "#projects", "#about"],

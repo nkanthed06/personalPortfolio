@@ -28,7 +28,7 @@ The preview reads the owner's email from the gitignored `.dev.vars` file. It ret
 
 ## Check the experience
 
-Open the homepage at the top. The two koi swim in, settle into a circle and keep swimming gently in place. Move the mouse over a fish to scatter it into pixels, and click to send out a ripple. Scroll to About, follow Back to top, and check that the entrance does not repeat. A fresh load of the homepage plays it again. Direct links to lower sections skip the entrance, and reduced motion shows one still frame. The animation pauses while the first screen is out of view. Bookmarks for `#skills`, `#education` and `#contact` now land on `#about`.
+Open the homepage at the top. The two koi swim in, settle into a circle and keep swimming gently in place. Move the mouse over a fish to scatter it into pixels, and click to send out a ripple. On wide windows each scroll moves one screen, and one entry per list is open at a time. Scroll to About, follow Back to top, and check that the entrance does not repeat. A fresh load of the homepage plays it again. Direct links to lower sections skip the entrance, and reduced motion shows one still frame. The animation pauses while the first screen is out of view. Bookmarks for `#skills`, `#education` and `#contact` now land on `#about`.
 
 Each lower section has a drawing beside its heading: the tiger climbing roses in Experience, the wave at Fuji in Projects and the white-eye in blossom in About. Each one starts when it comes into view and pauses when it leaves. The tiger climbs once, then breathes and swishes its tail. The other two loop every ten seconds. Reduced motion shows a still frame. On a wide window each section fills one screen, with the rows sharing its height.
 

@@ -37,7 +37,7 @@
 html{color-scheme:light;scroll-behavior:smooth;scroll-padding-bottom:var(--notice-space);background:var(--water);scrollbar-color:#c8dce3 transparent;scrollbar-width:thin}
 body{margin:0;color:var(--ink);font:700 clamp(1.06rem,1.28vw,1.22rem)/1.55 var(--serif);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none;text-underline-offset:.24em}
-a:hover,a:focus-visible,nav [aria-current],.note a,.intro a{text-decoration:underline;text-decoration-thickness:1px}
+a:hover,a:focus-visible,nav [aria-current],.note a{text-decoration:underline;text-decoration-thickness:1px}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:1px solid var(--dimmer);outline-offset:5px}
 h1,h2,p{font-weight:700;margin:0}
 button{appearance:none;font:inherit;cursor:pointer;color:inherit;padding:0;border:0;background:transparent}
@@ -95,17 +95,15 @@ details[open] summary:before{display:none}
 
 #about{display:grid;grid-template-rows:1fr auto;min-height:var(--screen);padding-bottom:var(--notice-space)}
 .copy{display:grid;grid-template-columns:42% 51%;gap:7%;padding:var(--pad) 0 calc(var(--pad)*.6)}
-.chapters p{text-wrap:pretty}
-.intro a{text-decoration-color:#869fa8}
 .copy .study{width:max(9rem,min(100%,(var(--fill) - 14rem)*1.2))}
-.chapters{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(1.1rem,3svh,2.6rem);line-height:1.45}
-.chapters article+article{border-top:1px solid #45667433;padding-top:clamp(1.1rem,3svh,2.6rem)}
-h3,h4{margin:0;font-weight:700;line-height:1.2;letter-spacing:-.02em}
-h3{font-size:clamp(1.5rem,2.2vw,2.5rem);margin-bottom:.45em}
-h4{font-size:1.1em}
-.story ol{list-style:none;margin:clamp(.8rem,2.4svh,2rem) 0;padding:0;display:grid;gap:clamp(.7rem,2svh,1.6rem)}
-.story li p{color:var(--dimmer);margin-top:.3em}
-.intro a:hover{ text-decoration-color:currentColor }
+h3{margin:0;font-weight:700}
+.profile{display:flex;flex-direction:column;justify-content:center;gap:clamp(1.4rem,4.6svh,3.4rem)}
+.school{font-size:clamp(2.3rem,4.5vw,5.2rem);line-height:1.05;letter-spacing:-.02em;text-transform:uppercase}
+.school a{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#869fa8}
+.school a:hover{text-decoration-color:currentColor}
+.degree{font-size:clamp(1.4rem,2.2vw,2.5rem);line-height:1.2;letter-spacing:-.02em;margin-top:.45em}
+.education .small{margin-top:.75rem;line-height:1.5}
+.story{border-top:1px solid #45667433;padding-top:clamp(1.4rem,4.6svh,3.4rem);font-size:clamp(1.08rem,min(1.45vw,2.75svh),1.6rem);line-height:1.6;text-wrap:pretty}
 footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
 .link-row,.contact-links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 2rem}
 .link-row{font-size:clamp(1.1rem,1.45vw,1.8rem)}
@@ -146,6 +144,21 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
  nav{gap:3.5svh;margin:0;font-size:clamp(1rem,4.4svh,1.3rem)}
  nav a{min-height:2em}
 }
+/* Where a section fits the window, each scroll lands on the next screen. */
+@media(min-width:801px) and (min-height:600px) and (min-aspect-ratio:1/1){
+ html{scroll-snap-type:y mandatory}
+ #top,section{scroll-snap-align:start;scroll-snap-stop:always}
+ .work:has(details[open]){padding-bottom:1.2rem}
+ .list:has(details[open]){justify-content:space-between;min-height:var(--fill)}
+ .list:has(details[open]) summary{min-height:0;padding-block:clamp(.4rem,1.25svh,.9rem)}
+ .list:has(details[open]) .record,#experience .list:has(details[open]) .record{font-size:clamp(1.25rem,min(2vw,3.3svh),2.3rem)}
+ #experience .list:has(details[open]) .description{font-size:1em}
+ .list .note{padding-bottom:clamp(.5rem,1.8svh,1.4rem);font-size:clamp(.9rem,min(1.2vw,2.15svh),1.22rem)}
+ .list .note .small{font-size:.92em}
+ .list .note ul{margin:.5em 0}
+ .list .note li+li{margin-top:.4em}
+ .list .note .source,.list .note p.small{margin-top:.5em}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
   <!-- Shippori Mincho, SIL Open Font License 1.1. See public/fonts/OFL.txt. -->
@@ -178,21 +191,13 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
     <section id="about">
       <div class="copy">
         <div><h2>About</h2><div class="study" data-study="sakura"><canvas width="6" height="5" role="img" aria-label="A white-eye hops along a branch of cherry blossom."></canvas></div></div>
-        <div class="chapters">
-          <article>
-            <h3>Education</h3>
-            <p class="intro">I’m working toward a B.S. in Data Science at <a href="https://ucsd.edu/" target="_blank" rel="noopener">UC San Diego</a>, specializing in artificial intelligence and machine learning.</p>
-          </article>
-          <article class="story">
-            <h3>What got me interested</h3>
-            <p>My interest in the field grew as my work took me through each stage of building a model.</p>
-            <ol>
-              <li><h4>Setting up the data</h4><p>At the LEMN Lab, I started with the data, working with Google FLEURS and other public speech datasets for seven underrepresented languages.</p></li>
-              <li><h4>Training the models</h4><p>I then used that data to fine-tune OpenAI Whisper in PyTorch, reducing word error rate by 52% relative to baseline.</p></li>
-              <li><h4>Building the infrastructure</h4><p>From there I moved to the systems around training. I automated hyperparameter sweeps on Kubernetes at the lab, then worked on Prime Video’s production ML system at Amazon, across training, inference, and validation.</p></li>
-            </ol>
-            <p>I’m open to engineering roles and research collaborations.</p>
-          </article>
+        <div class="profile">
+          <div class="education">
+            <h3 class="school"><a href="https://ucsd.edu/" target="_blank" rel="noopener">UC San Diego</a></h3>
+            <p class="degree">B.S. in Data Science</p>
+            <p class="small">Specialization in Artificial Intelligence and Machine Learning<br>Graduating Jun 2028 · GPA 3.7</p>
+          </div>
+          <p class="story">Ever since I was a kid, I’ve found data and numbers interesting, which is why I chose to study data science. That interest led me to machine learning, where I fine-tuned speech recognition models for seven underrepresented languages at the Lemn Lab. At Amazon, I saw the other side of that work, helping bring a Prime Video ML system into production, from training to inference and validation. Now I enjoy doing both: making the models as an ML engineer, and building the software that trains and runs them.</p>
         </div>
       </div>
       <footer>
@@ -244,7 +249,7 @@ const roles = [
     tools:['React','FastAPI','PostgreSQL','AWS S3','DocuSign API']
   },
   {
-    slug:'lemn', company:'LEMN Lab',url:'https://ucsd.edu/',group:'Language Learning Research',
+    slug:'lemn', company:'Lemn Lab',url:'https://ucsd.edu/',group:'Language Learning Research',
     position:'Machine Learning Researcher',place:'La Jolla, CA',dates:'Jan 2025 to Jan 2026',duration:'1 yr 1 mo',
     points:[
       'Improved speech recognition for 7 underrepresented languages by fine-tuning OpenAI Whisper with PyTorch on Google FLEURS and other public datasets, reducing word error rate by 52% relative to baseline.',
@@ -462,7 +467,7 @@ if(typeof module!=='undefined')module.exports=rig;else scope.Koi=rig;
 'use strict';
 const website=(name,url)=>url?`<a target="_blank" rel="noopener" href="${url}">${name}</a>`:name;
 document.getElementById('positions').innerHTML=roles.map(row=>`
-  <details data-entry="${row.slug}">
+  <details name="role" data-entry="${row.slug}">
     <summary>
       <span class="record">${row.company} <span class="small">${row.dates}</span></span>
       <span class="description">${row.position}</span>
@@ -474,7 +479,7 @@ document.getElementById('positions').innerHTML=roles.map(row=>`
     </div>
   </details>`).join('');
 document.getElementById('selected').innerHTML=projects.map(row=>`
-  <details data-entry="${row.slug}">
+  <details name="project" data-entry="${row.slug}">
     <summary>
       <span class="record">${row.name} <span class="small">${row.year}</span></span>
       <span class="description">${row.kind}</span>
@@ -517,6 +522,32 @@ addEventListener('hashchange',()=>{
  if(aboutAliases.has(location.hash))resolveSection();
 });
 document.querySelector('main').addEventListener('toggle',follow,true);
+
+// One turn of the wheel, or one trackpad swipe, moves exactly one screen. Snapping
+// alone would fall back to the same screen after a small turn.
+{
+ const paged=matchMedia('(min-width:801px) and (min-height:600px) and (min-aspect-ratio:1/1)');
+ const screens=[document.getElementById('top'),...anchors];
+ let moved=-1e9,last=-1e9,size=0;
+ addEventListener('wheel',e=>{
+  if(!paged.matches||e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;
+  const down=e.deltaY>0,now=performance.now(),amount=Math.abs(e.deltaY),middle=innerHeight/2;
+  const at=screens.findIndex(el=>{const r=el.getBoundingClientRect();return r.top<=middle&&r.bottom>middle});
+  if(at<0)return;
+  const settled=now-moved>700,r=screens[at].getBoundingClientRect();
+  // A section taller than the window scrolls normally until its edge.
+  if(settled&&(down?r.bottom>innerHeight+4:r.top<-4))return;
+  e.preventDefault();
+  // Trackpads keep sending smaller and smaller steps after a swipe ends.
+  const fresh=now-last>140||amount>size*1.6+4;
+  last=now;size=amount;
+  if(!settled||!fresh)return;
+  const next=screens[at+(down?1:-1)];
+  if(!next)return;
+  moved=now;
+  next.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ },{passive:false});
+}
 
 // The koi are drawn a few CSS pixels at a time, then ordered dithering decides
 // which pixels are on. One small canvas covers the first screen, behind the text.
