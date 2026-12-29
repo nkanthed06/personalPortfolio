@@ -98,7 +98,7 @@ details[open] summary:before{display:none}
 .copy .study{width:max(9rem,min(100%,(var(--fill) - 14rem)*1.2))}
 h3{margin:0;font-weight:700}
 .profile{display:flex;flex-direction:column;justify-content:center;gap:clamp(1.4rem,4.6svh,3.4rem)}
-.school{font-size:clamp(2.3rem,4.5vw,5.2rem);line-height:1.05;letter-spacing:-.02em;text-transform:uppercase}
+.school{font-size:clamp(2.6rem,5.2vw,6rem);line-height:1.05;letter-spacing:-.03em}
 .school a{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#869fa8}
 .school a:hover{text-decoration-color:currentColor}
 .degree{font-size:clamp(1.4rem,2.2vw,2.5rem);line-height:1.2;letter-spacing:-.02em;margin-top:.45em}
@@ -112,6 +112,15 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
 .link-row i:before{content:'';position:absolute;width:140%;height:1.2px;background:currentColor;right:0;top:-.5px;transform-origin:right center;transform:rotate(-45deg)}
 .up i{transform:rotate(-45deg);margin-left:.6em}
 .link-row button{padding:.55rem 0;color:var(--dimmer)}
+
+/* Squares on the right edge that show which screen you are on. */
+.rail{position:fixed;z-index:5;right:max(1vw,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;min-width:32px;min-height:34px;padding-right:9px;font-size:.88rem;text-decoration:none}
+.rail a:after{content:"";flex:none;width:9px;height:9px;background:#9db6c0;transition:background .2s}
+.rail a[aria-current]:after{background:#de421c}
+.rail span{opacity:0;padding:0 .35rem;background:var(--water);transition:opacity .15s}
+.rail a:hover span,.rail a:focus-visible span{opacity:1}
+@media(max-width:800px),(max-aspect-ratio:1/1){.rail{display:none}}
 
 @media(max-width:1050px){:root{--width:86vw}}
 @media(max-width:800px),(max-aspect-ratio:1/1){
@@ -159,7 +168,7 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
  .list .note li+li{margin-top:.4em}
  .list .note .source,.list .note p.small{margin-top:.5em}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rail a:after,.rail span{transition:none}}
 </style>
   <!-- Shippori Mincho, SIL Open Font License 1.1. See public/fonts/OFL.txt. -->
 </head>
@@ -195,9 +204,9 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
           <div class="education">
             <h3 class="school"><a href="https://ucsd.edu/" target="_blank" rel="noopener">UC San Diego</a></h3>
             <p class="degree">B.S. in Data Science</p>
-            <p class="small">Specialization in Artificial Intelligence and Machine Learning<br>Graduating Jun 2028 · GPA 3.7</p>
+            <p class="small">Graduating Jun 2028</p>
           </div>
-          <p class="story">Ever since I was a kid, I’ve found data and numbers interesting, which is why I chose to study data science. That interest led me to machine learning, where I fine-tuned speech recognition models for seven underrepresented languages at the Lemn Lab. At Amazon, I saw the other side of that work, helping bring a Prime Video ML system into production, from training to inference and validation. Now I enjoy doing both: making the models as an ML engineer, and building the software that trains and runs them.</p>
+          <p class="story">Ever since I was a kid, I’ve found data and numbers interesting, which is why I chose to study data science. That interest led me to machine learning, where I worked with models and learned how they turn data into something useful. I later started to work on the infrastructure around them: the software that trains, tests and runs models in production. Now I enjoy doing both, making the models as an ML engineer and building the systems behind them as a software engineer.</p>
         </div>
       </div>
       <footer>
@@ -213,6 +222,12 @@ footer{padding-bottom:max(2.2svh,env(safe-area-inset-bottom))}
       </footer>
     </section>
   </main>
+  <div class="rail" role="navigation" aria-label="Screens">
+    <a href="#top"><span>Home</span></a>
+    <a href="#experience"><span>Experience</span></a>
+    <a href="#projects"><span>Projects</span></a>
+    <a href="#about"><span>About</span></a>
+  </div>
 <script>
 /* Text and link destinations from nkanthed.com, December 2026. */
 const roles = [
@@ -494,6 +509,7 @@ document.getElementById('selected').innerHTML=projects.map(row=>`
 const navigation=[...document.querySelectorAll('nav a')];
 const aboutAliases=new Set(['#skills','#education','#contact']);
 const anchors=navigation.map(el=>document.querySelector(el.hash));
+const squares=[...document.querySelectorAll('.rail a')]; // Home, then one for each section.
 function follow(){
  const marker=window.innerHeight*.35;
  let selected=-1;
@@ -505,6 +521,10 @@ function follow(){
    if(i===selected)navigation[i].setAttribute('aria-current','location');
    else navigation[i].removeAttribute('aria-current');
  }
+ squares.forEach((el,i)=>{
+   if(i===selected+1)el.setAttribute('aria-current','location');
+   else el.removeAttribute('aria-current');
+ });
 }
 function resolveSection(){
  // Keep bookmarks from the previous layout useful.

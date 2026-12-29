@@ -28,7 +28,7 @@ export const parts = {
     school: ".school",
     university: ".school a",
     degree: ".degree",
-    specialty: ".education .small",
+    graduation: ".education .small",
     story: ".story",
     footer: "footer",
     links: ".contact-links",

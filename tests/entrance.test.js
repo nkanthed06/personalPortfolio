@@ -140,6 +140,11 @@ test("existing section bookmarks open About and its contact links", (t) => {
     );
     assert.equal(doc.querySelectorAll("#about .story").length, 1);
     assert.deepEqual(
+      [...doc.querySelectorAll(".rail a")].map((a) => a.hash),
+      ["#top", "#experience", "#projects", "#about"],
+    );
+    assert.equal(doc.querySelectorAll(".rail [aria-current]").length, 1);
+    assert.deepEqual(
       [...doc.querySelectorAll("nav a")].map((a) => a.hash),
       ["#experience", "#projects", "#about"],
     );
